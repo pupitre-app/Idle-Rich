@@ -1,0 +1,32 @@
+{
+ "id": "/Idle-Rich/",
+ "name": "Idle Rich",
+ "short_name": "Idle Rich",
+ "description": "Les recettes de métier qui rapportent sur WoW Forever",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff6dc",
+ "theme_color": "#8a6410",
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
