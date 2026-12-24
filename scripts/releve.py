@@ -1,0 +1,138 @@
+"""Relevé horaire des prix de l'hôtel des ventes (WoW Forever, PvP Europe, Alliance) par l'API de Blizzard.
+
+Lit la clé dans BLIZZARD_CLIENT_ID et BLIZZARD_CLIENT_SECRET, met à jour prix.json (lu par l'appli)
+et etat.json.gz (annonces du relevé précédent, pour estimer les ventes). Prix en pièces d'argent.
+Usage : python releve.py <dossier des données> <fichier de départ>
+"""
+import base64, datetime as dt, email.utils, gzip, json, os, statistics, sys, time, urllib.error, urllib.request
+
+MAISON = 110  # Alliance, PvP
+BASE = f'https://eu.api.blizzard.com/data/wow/ruleset/1/auctions/{MAISON}'
+UTC = dt.timezone.utc
+
+
+def ouvrir(req):
+    for essai in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.loads(r.read()), r.headers
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403, 404) or essai == 3:
+                sys.exit(f'Blizzard répond {e.code} pour {req.full_url.split("?")[0]}')
+        except (OSError, ValueError) as e:
+            if essai == 3:
+                sys.exit(f'Blizzard injoignable : {type(e).__name__}')
+        time.sleep(10 * (essai + 1))
+
+
+def jeton():
+    i, s = (os.environ.get(k, '').strip() for k in ('BLIZZARD_CLIENT_ID', 'BLIZZARD_CLIENT_SECRET'))
+    if not i or not s:
+        sys.exit('Il manque BLIZZARD_CLIENT_ID ou BLIZZARD_CLIENT_SECRET dans les secrets du dépôt.')
+    b = base64.b64encode(f'{i}:{s}'.encode()).decode()
+    return ouvrir(urllib.request.Request('https://oauth.battle.net/token', b'grant_type=client_credentials',
+                                         {'Authorization': 'Basic ' + b}))[0]['access_token']
+
+
+def lire(url, tok):
+    return ouvrir(urllib.request.Request(url + '?namespace=dynamic-forever-eu', headers={'Authorization': 'Bearer ' + tok}))
+
+
+def moyenne(lots, part=.3):
+    """Prix moyen des 30 % d'objets les moins chers : les annonces délirantes ne comptent pas."""
+    reste = but = max(1, sum(q for _, q in lots) * part)
+    total = 0
+    for p, q in sorted(lots):
+        n = min(q, reste)
+        total += p * n
+        reste -= n
+        if reste <= 0:
+            break
+    return total / but
+
+
+def traiter(prix, etat, annonces, quand):
+    """annonces : liste de (id, objet, quantité, prix unitaire en pièces d'argent, temps restant)."""
+    T, jour, heure = quand.strftime('%Y-%m-%dT%H:%M:%SZ'), quand.strftime('%Y-%m-%d'), quand.strftime('%Y-%m-%dT%H')
+    avant = etat.get('a', {})
+    ecart = (quand - dt.datetime.fromisoformat(etat['t'])).total_seconds() / 3600 if etat.get('t') else None
+    par, apres = {}, {}
+    for ident, o, q, p, reste in annonces:
+        if o in prix['o']:
+            par.setdefault(o, []).append((p, q))
+            apres[str(ident)] = [o, q, reste]
+    # Ventes estimées : annonces disparues ou entamées. Celles qui allaient expirer (moins de 2 h) sont ignorées.
+    if ecart and .5 <= ecart <= 2.5:
+        parti = {}
+        for ident, (o, q, reste) in avant.items():
+            n = q - (apres[ident][1] if ident in apres else 0)
+            if n > 0 and (ident in apres or reste in ('LONG', 'VERY_LONG')):
+                parti[o] = parti.get(o, 0) + n
+        etat.setdefault('v', []).append([T, round(ecart, 3), parti])
+    lim = (quand - dt.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    etat['v'] = [x for x in etat.get('v', []) if x[0] > lim]
+    couvert = sum(x[1] for x in etat['v'])
+    if etat.get('jour') != jour:
+        etat['jour'], etat['n'] = jour, {}
+    lim_s = (quand - dt.timedelta(days=10)).strftime('%Y-%m-%dT%H')
+    lim_j = (quand - dt.timedelta(days=45)).strftime('%Y-%m-%d')
+    for o, d in prix['o'].items():
+        h = prix['h'].setdefault(o, {})
+        h['s'] = {k: v for k, v in h.get('s', {}).items() if k > lim_s}
+        h['j'] = {k: v for k, v in h.get('j', {}).items() if k > lim_j}
+        lots = par.get(o, [])
+        h['s'][heure] = sum(q for _, q in lots)
+        if couvert >= 20:
+            d['v'] = round(sum(x[2].get(o, 0) for x in etat['v']) / couvert * 24)
+        if not lots:
+            continue
+        m, n = moyenne(lots), etat['n'].get(o, 0)
+        h['j'][jour] = round((h['j'].get(jour, 0) * n + m) / (n + 1), 4) if n else round(m, 4)
+        etat['n'][o] = n + 1
+        d['p'], d['t'] = round(min(lots)[0], 4), T
+        il_y_a = h['j'].get((quand - dt.timedelta(days=7)).strftime('%Y-%m-%d'))
+        d.pop('d7', None)
+        if il_y_a:
+            d['d7'] = round((h['j'][jour] / il_y_a - 1) * 100, 1)
+        mois = [v for k, v in h['j'].items() if k > (quand - dt.timedelta(days=30)).strftime('%Y-%m-%d')]
+        if len(mois) >= 14:
+            d['md'] = h['md'] = round(statistics.median(mois), 4)
+        d.pop('st', None)  # taux de vente : Blizzard ne le donne pas
+    etat['t'], etat['a'] = quand.isoformat(), apres
+    prix.update(essai=T, etat='ok', raison='', fait=len(par), total=len(prix['o']), source='Blizzard')
+    return par
+
+
+def main():
+    dossier, depart = sys.argv[1:3]
+    fp, fe = os.path.join(dossier, 'prix.json'), os.path.join(dossier, 'etat.json.gz')
+    prix = json.load(open(fp if os.path.exists(fp) else depart, encoding='utf-8'))
+    etat = json.load(gzip.open(fe, 'rt')) if os.path.exists(fe) else {}
+    tok = jeton()
+    print('Clé Blizzard acceptée.')
+    com, tete = lire(BASE + '/commodities', tok)
+    date = tete.get('Last-Modified')
+    quand = email.utils.parsedate_to_datetime(date).astimezone(UTC) if date else dt.datetime.now(UTC).replace(microsecond=0)
+    if etat.get('t') and quand <= dt.datetime.fromisoformat(etat['t']):
+        return print('Pas de nouveau relevé chez Blizzard depuis', etat['t'])
+    autres, _ = lire(BASE, tok)
+    A = [(a['id'], str(a['item']['id']), a['quantity'], a['unit_price'] / 100, a.get('time_left', '')) for a in com.get('auctions') or []]
+    A += [(a['id'], str(a['item']['id']), a['quantity'], a['buyout'] / a['quantity'] / 100, a.get('time_left', ''))
+          for a in autres.get('auctions') or [] if a.get('buyout') and a.get('quantity')]
+    if len(A) < 1000:
+        sys.exit(f'Seulement {len(A)} annonces reçues : relevé ignoré.')
+    ref = {o: (d['p'], d.get('t')) for o, d in prix['o'].items()}
+    par = traiter(prix, etat, A, quand)
+    os.makedirs(dossier, exist_ok=True)
+    json.dump(prix, open(fp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    with gzip.open(fe, 'wt') as f:
+        json.dump(etat, f, separators=(',', ':'))
+    print(f"Maison : {autres.get('name')}. Relevé de {quand:%d/%m %H:%M} UTC. {len(A)} annonces, {len(par)} objets trouvés sur {len(prix['o'])}.")
+    print('Absents :', ', '.join(o for o in prix['o'] if o not in par) or 'aucun')
+    for o in list(prix['o'])[:40]:
+        print(o, 'avant', ref[o], '| prix', prix['o'][o]['p'], '| moyenne', prix['h'][o]['j'].get(quand.strftime('%Y-%m-%d')),
+              '| en vente', prix['h'][o]['s'][quand.strftime('%Y-%m-%dT%H')], '| ventes', prix['o'][o].get('v'))
+
+
+if __name__ == '__main__':
+    main()
