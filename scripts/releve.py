@@ -127,6 +127,7 @@ def main():
     json.dump(prix, open(fp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     with gzip.open(fe, 'wt') as f:
         json.dump(etat, f, separators=(',', ':'))
+    open(os.path.join(dossier, 'nouveau'), 'w').close()
     print(f"Maison : {autres.get('name')}. Relevé de {quand:%d/%m %H:%M} UTC. {len(A)} annonces, {len(par)} objets trouvés sur {len(prix['o'])}.")
     print('Absents :', ', '.join(o for o in prix['o'] if o not in par) or 'aucun')
     for o in list(prix['o'])[:40]:

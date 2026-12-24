@@ -1,7 +1,9 @@
 name: Relevé des prix
 on:
   schedule:
-    - cron: '25,50 * * * *'
+    # La photo de Blizzard change une fois par heure, vers la minute 14. Les autres passages
+    # rattrapent un retard ou un changement d'heure ; sans nouvelle photo, le script ne fait rien.
+    - cron: '17,32,47,2 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -32,6 +34,8 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           cd donnees
+          if [ ! -f nouveau ]; then echo 'Rien de nouveau.'; exit 0; fi
+          rm nouveau
           git init -q -b donnees
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
