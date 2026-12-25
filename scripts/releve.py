@@ -79,6 +79,7 @@ def traiter(prix, etat, annonces, quand):
     for o, d in prix['o'].items():
         h = prix['h'].setdefault(o, {})
         h['s'] = {k: v for k, v in h.get('s', {}).items() if k > lim_s}
+        h['p'] = {k: v for k, v in h.get('p', {}).items() if k > lim_s}
         h['j'] = {k: v for k, v in h.get('j', {}).items() if k > lim_j}
         lots = par.get(o, [])
         h['s'][heure] = sum(q for _, q in lots)
@@ -90,6 +91,7 @@ def traiter(prix, etat, annonces, quand):
         h['j'][jour] = round((h['j'].get(jour, 0) * n + m) / (n + 1), 4) if n else round(m, 4)
         etat['n'][o] = n + 1
         d['p'], d['t'] = round(min(lots)[0], 4), T
+        h['p'][heure] = [d['p'], round(m, 4)]  # prix le plus bas et prix moyen, heure par heure
         il_y_a = h['j'].get((quand - dt.timedelta(days=7)).strftime('%Y-%m-%d'))
         d.pop('d7', None)
         if il_y_a:
