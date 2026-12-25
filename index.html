@@ -33,6 +33,7 @@ a.go{display:grid;place-items:center;text-decoration:none}.lien{overflow-wrap:an
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;max-width:652px;margin:auto}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;width:84px;min-height:76px;border:3px solid transparent;border-radius:18px;background:var(--card);font-size:12px;letter-spacing:-.2px;font-weight:700;padding:6px 0;display:grid;justify-items:center;gap:2px}
 #cds{list-style:none;cursor:pointer;background:var(--btn);border-radius:14px;padding:14px 16px;min-height:52px;font-weight:800;display:flex;justify-content:space-between;align-items:center}#cds::-webkit-details-marker{display:none}#cds::after{content:'▾';font-size:20px}#cd[open] #cds::after{content:'▴'}#cd[open] #cds{margin-bottom:12px}#cd{margin:0 0 14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.seg button{min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--btn);font-weight:800;font-size:14px;line-height:1.15;padding:4px}.seg [aria-pressed=true]{border-color:var(--ink)}
 .opa.inf{background:var(--btn);margin-top:0}.gg{float:right;color:var(--good);font-size:18px;margin-left:8px}#best small{clear:both}
 .chips button[aria-pressed=true]{border-color:var(--ink)}
 .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -95,6 +96,9 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <section id="v-mom" hidden><div class="w">
 <h2>Vendre, acheter ?</h2><p class="n" style="margin:0 0 10px" id="mrec"></p>
 <ul class="sel" id="mom"></ul>
+<div class="card" id="prev" hidden><h3>Prévision</h3><p class="n" id="pvn"></p>
+<div class="seg" role="group" aria-label="Type de prévision"><button type="button" data-pv="h">24 heures</button><button type="button" data-pv="e">Semaine de classe</button><button type="button" data-pv="v">Semaine de vacances</button></div>
+<p id="pvm" style="font-weight:800;margin-top:12px"></p><p id="pvt" class="n" aria-live="polite" style="margin-top:4px"></p><svg class="g" id="pvg" height="250" role="img"></svg><p class="n" id="pvf"></p></div>
 <div class="card"><h3 id="gn"></h3><svg class="g" id="g" height="190" role="img"></svg><p class="n" id="gl" aria-live="polite"></p></div>
 <div class="card"><h3>Combien sont en vente</h3><p id="sq" style="font-weight:700;margin-top:4px"></p><svg class="g" id="sg" height="170" role="img"></svg><p class="n" id="sl"></p>
 <div id="sp" hidden><h3 style="margin-top:16px">La concurrence selon l’heure</h3><p id="sh" style="font-weight:700;margin-top:4px"></p><svg class="g" id="sb" viewBox="0 0 320 120" height="120" role="img" aria-label="Écart du nombre d’objets en vente selon l’heure"></svg><p class="n">Mesuré du 25/11 au 24/12/2026, avec un point par heure, par rapport à la moyenne de la journée. Le site ne dit pas si les objets disparus ont été vendus ou si l’enchère a expiré.</p></div></div>
@@ -118,7 +122,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 33 du 25/12/2026</summary>
+<details><summary>Version 34 du 25/12/2026</summary>
+<p class="n"><b>Version 34.</b> Prévisions dans Moment : les 24 prochaines heures et la semaine type, en distinguant week-end, classe et vacances scolaires. Elles s’affinent à chaque relevé.</p>
 <p class="n"><b>Version 33.</b> Les prix sont maintenant enregistrés heure par heure, pour pouvoir dégager les meilleurs moments d’achat et de vente.</p>
 <p class="n"><b>Version 32.</b> Les transmutations sont juste au-dessus de la liste d’alchimie, avec le meilleur bénéfice affiché.</p>
 <p class="n"><b>Version 31.</b> Chacun a son lien personnel, et peut choisir son personnage dès l’accueil.</p>
@@ -342,10 +347,32 @@ const res=()=>{const q=cur(),e=eco(q),y=q.y;for(const [i,d,x] of [['mien','d1',e
 let sel=null,pts=[];
 const mom=()=>{const seul=sel&&!sel.includes(':')&&met(S.m).v?.some(i=>String(i)===sel),q=cur(),A=seul?[[sel,1]]:[[q.i,1],...Object.keys(q.c).filter(k=>L[k].f!=='f').map(k=>[k,0])];if(!A.some(a=>a[0]===sel))sel=A[0][0];
  $('mrec').textContent=seul?'Prix le plus bas comparé à la médiane sur 30 jours.':L[q.i].n+' et ses ingrédients : prix le plus bas comparé à la médiane sur 30 jours.';
- $('mom').innerHTML=A.map(([i,o])=>{const [t,c]=etat(i,o);return `<li><button type="button" data-i="${i}" aria-pressed="${i===sel}"><span>${o?'Vendre':'Acheter'} : ${L[i].n}<small>${money(L[i].p)}, relevé le ${quand(L[i].t)}</small></span><span class="tag ${c}">${t}</span></button></li>`}).join('');courbe();stock();heures();
+ $('mom').innerHTML=A.map(([i,o])=>{const [t,c]=etat(i,o);return `<li><button type="button" data-i="${i}" aria-pressed="${i===sel}"><span>${o?'Vendre':'Acheter'} : ${L[i].n}<small>${money(L[i].p)}, relevé le ${quand(L[i].t)}</small></span><span class="tag ${c}">${t}</span></button></li>`}).join('');prev();courbe();stock();heures();
  const h=H[sel],P=h?.u||[],J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],off=-new Date().getTimezoneOffset()/60,h24=t=>((t+off)%24+24)%24;$('creux').hidden=!P.length||sel==='5634';
  $('cx').textContent='Heures : '+P.map(([a,b])=>h24(a)+' h à '+h24(b)+' h').join(', ')+'.'+(h?.w?.length?' Jours : '+h.w.map(n=>J[n]).join(', ')+'.':'')+' Bon pour acheter, moins bon pour vendre. Le site ne donne pas l’ampleur de l’écart.'};
 const dfr=s=>s.slice(8,10)+'/'+s.slice(5,7);
+// Prévisions calculées par le script (previsions.json)
+let PRV=null,pvv='h',pvi=0;
+const recuV=x=>{if(x&&x.o&&Array.isArray(x.c)&&Date.parse(x.t)){PRV=x;if(vue==='mom')prev()}};
+const fiab=n=>n<1?'très faible, moins d’une journée de recul':n<3?'très faible, '+nb(Math.round(n*10)/10)+' jours de recul':n<7?'faible, environ '+Math.round(n)+' jours de recul':n<21?'moyenne, environ '+Math.round(n)+' jours de recul':'bonne, environ '+Math.round(n)+' jours de recul';
+const prev=()=>{const o=PRV?.o[sel];$('prev').hidden=!o;if(!o)return;const g=$('pvg'),W=g.clientWidth||310,c=met(S.m).c,JS=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'],JL=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'],sg=v=>(v<0?'−':'+')+nb(Math.abs(v))+' %';
+ document.querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===pvv));$('pvn').textContent=L[sel].n+'. '+(PRV.vac?'En ce moment : vacances scolaires ('+PRV.vac+').':'En ce moment : période de classe.');
+ if(pvv==='h'){const t0=Date.parse(PRV.t),T=o.p.map((_,k)=>t0+(k+1)*36e5),H1=T.map(t=>new Date(t).getHours()),n=o.p.length,x0=52,w=(W-x0-6)/n,X=k=>x0+(k+.5)*w,lo=Math.min(...o.p),hi=Math.max(...o.p),am=(hi-lo)/lo,pl=Math.max(hi-lo,hi*.06),mi=(hi+lo)/2,Y=v=>70-(v-mi)/pl*88,sm=Math.max(1,...o.s),Z=v=>v/sm*70,ih=o.p.indexOf(hi),il=o.p.indexOf(lo),ap=o.a||o.n>=3;
+  pvi=Math.min(pvi,n-1);const vieux=Date.now()-t0>4*36e5;
+  $('pvm').textContent=vieux?'Prévision trop ancienne, en attente du prochain relevé.':!o.a&&o.n<1?'Prix : la courbe se forme, il faut encore un peu de recul.':am<.02?'Prix : pas d’heure nettement meilleure pour l’instant.':(ap?'':'À confirmer. ')+'Vendre vers '+H1[ih]+' h, acheter vers '+H1[il]+' h : environ '+Math.round(am*100)+' % d’écart.';
+  $('pvt').textContent=new Date(T[pvi]).toLocaleDateString('fr-FR',{weekday:'long'})+' à '+H1[pvi]+' h : environ '+money(o.p[pvi])+(o.s.length?', '+ent(o.s[pvi])+' en vente':'')+(o.v.length?', '+ent(o.v[pvi])+' ventes dans l’heure':'')+'.';
+  g.setAttribute('viewBox',`0 0 ${W} 250`);g.setAttribute('aria-label','Prix et stock prévus pour les 24 prochaines heures');
+  g.innerHTML=`<rect x="${x0+pvi*w}" y="14" width="${w}" height="212" rx="4" fill="var(--btn)"/>`+`<text x="0" y="12">Prix</text><text x="0" y="146">En vente</text>`+(Y(lo)-Y(hi)>16?[hi,lo]:[mi]).map(v=>`<text x="${x0-6}" y="${Y(v)+4}" text-anchor="end">${v>=100?nb(Math.round(v/10)/10)+' PO':nb(Math.round(v*10)/10)+' PA'}</text>`).join('')
+   +`<polyline points="${o.p.map((v,k)=>X(k)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round" ${ap?'':'stroke-dasharray="7 6"'}/>`+(am>=.02?`<circle cx="${X(ih)}" cy="${Y(hi)}" r="6" fill="var(--good)"/><circle cx="${X(il)}" cy="${Y(lo)}" r="6" fill="var(--bad)"/>`:'')
+   +o.s.map((v,k)=>`<rect x="${x0+k*w+1}" y="${226-Z(v)}" width="${Math.max(1,w-2)}" height="${Math.max(1,Z(v))}" rx="2" fill="${c}" opacity="${k===pvi?1:.5}"/>`).join('')+`<text x="${x0-6}" y="${Math.max(160,226-Z(sm)+4)}" text-anchor="end">${ent(sm)}</text>`
+   +H1.map((q,k)=>q%6?'':`<text x="${X(k)}" y="244" text-anchor="middle">${q} h</text>`).join('')+T.map((_,k)=>`<rect data-k="${k}" x="${x0+k*w}" y="0" width="${w}" height="250" fill="transparent"/>`).join('');
+  $('pvf').textContent='Fiabilité du prix : '+(o.a&&o.n<10?'moyenne, un mois de relevés du site plus '+'les nôtres':fiab(o.n))+'. Du stock : '+fiab(o.ns)+'. Le calcul distingue semaine et week-end, classe et vacances. Il ne devine pas les hausses soudaines. Touche une heure pour le détail.'
+ }else{const [R,N]=o.w[pvv],n=N.reduce((a,b)=>a+b,0),w=(W-8)/7,mx=Math.max(3,...R.map(Math.abs)),hi=R.indexOf(Math.max(...R)),lo=R.indexOf(Math.min(...R)),ap=Math.min(...N)>=2;pvi=Math.min(pvi,6);
+  $('pvm').textContent=!n?'Pas encore de recul pour cette période.':!ap?'Trop tôt pour conseiller un jour : il faut au moins 2 semaines.':(R[hi]-R[lo]<1?'Aucun jour nettement meilleur.':'Vendre plutôt le '+JL[hi]+', acheter plutôt le '+JL[lo]+'.');
+  $('pvt').textContent=JL[pvi]+' : '+sg(R[pvi])+' par rapport à la moyenne de la semaine, '+(N[pvi]?'vu '+N[pvi]+' fois':'pas encore vu')+'.';
+  g.setAttribute('viewBox',`0 0 ${W} 250`);g.setAttribute('aria-label','Écart de prix prévu selon le jour de la semaine');
+  g.innerHTML=`<rect x="${4+pvi*w}" y="4" width="${w}" height="236" rx="8" fill="var(--btn)"/><line x1="4" x2="${W-4}" y1="116" y2="116" stroke="var(--line)" stroke-width="2"/>`+R.map((v,k)=>{const a=Math.max(2,Math.abs(v)/mx*78),x=4+k*w;return `<rect x="${x+6}" y="${v<0?116:116-a}" width="${w-12}" height="${a}" rx="5" fill="${v<0?'#e2711d':'#27a55a'}" opacity="${N[k]?1:.35}"/><text x="${x+w/2}" y="${v<0?116+a+16:116-a-6}" text-anchor="middle">${nb(Math.round(v))}</text><text x="${x+w/2}" y="232" text-anchor="middle">${JS[k]}</text><rect data-k="${k}" x="${x}" y="0" width="${w}" height="250" fill="transparent"/>`}).join('');
+  $('pvf').textContent='En %, par rapport à la moyenne de la semaine. '+(n?'Journées déjà vues dans cette période : '+n+'.':'Les barres resteront à zéro tant que cette période n’a pas été observée.')+' Barre pâle : jour pas encore vu. Vacances de France, dès qu’une des trois zones est en congé.'}};
 const courbe=()=>{const g=$('g'),h=H[sel],E=Object.entries(h?.j||{}).sort().slice(-14),W=g.clientWidth||320;$('gn').textContent='Prix de : '+L[sel].n;pts=[];
  if(E.length<2){g.style.display='none';$('gl').textContent='Pas encore de courbe. Chaque jour avec un scan ajoute un point.';return}
  g.style.display='block';g.setAttribute('viewBox',`0 0 ${W} 190`);const md=h.md||L[sel].md,A=[...E.map(e=>e[1]),...(md?[md]:[])],lo=Math.min(...A),hi=Math.max(...A),p=(hi-lo||hi)*.12,a=Math.max(0,lo-p),b=hi+p,X=i=>54+i*(W-72)/(E.length-1),Y=v=>12+(b-v)*146/(b-a),c=met(S.m).c,pas=Math.ceil(E.length/Math.max(2,Math.floor((W-72)/50)));
@@ -428,6 +455,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)
  const n=e.target.closest('.nav [data-v]');if(n)aller(n.dataset.v)});
 $('toutsite').addEventListener('click',()=>{const q=cur();for(const [b,k] of [['v',q.i],...Object.keys(q.c).map(k=>['a',k])]){delete S[b][k];delete S.d[b+k]}save();calc();top();opa()});
 document.querySelector('main').addEventListener('click',e=>{if(e.target.closest('#opt2')){toutes=!toutes;opa();$('opt2')?.focus({preventScroll:true})}});
+$('prev').addEventListener('click',e=>{const b=e.target.closest('[data-pv]'),k=e.target.closest('[data-k]');if(b){pvv=b.dataset.pv;pvi=0;prev()}else if(k){pvi=+k.dataset.k;prev()}});
 $('opt').addEventListener('change',e=>{S.opa=e.target.value;opa();save()});
 $('ajal').addEventListener('change',e=>{const q=R.find(q=>key(q)===e.target.value);if(!q)return;S.m=q.m;S.r=key(q);S.al[S.r]=Math.max(0,Math.round(marge(q)*100)/100);sel=null;aller('calc');$('seuil').scrollIntoView({block:'center'});$('seuil').querySelector('input').focus({preventScroll:true})});
 $('tri').addEventListener('change',e=>{S.tri=e.target.value;top();save()});$('bud').addEventListener('change',e=>{S.bud=e.target.value;top();save()});
@@ -465,7 +493,7 @@ const recu=x=>{if(!x)return;for(const [i,o] of Object.entries(x.o||{})){if(!L[i]
  for(const [i,h] of Object.entries(x.h||{})){if(!L[i]||!h)continue;H[i]={s:Object.fromEntries(Object.entries(h.s&&typeof h.s==='object'?h.s:{}).filter(([d,v])=>/^\d{4}-\d\d-\d\dT\d\d$/.test(d)&&ok(v))),j:jours(h.j),md:x.o?.[i]?.md||(ok(h.md)?h.md:0),u:Object.values(h.u||{}).map(z=>String(z).split('-').map(Number)).filter(z=>z.length===2&&z.every(n=>n>=0&&n<=24)),w:Object.values(h.w||{}).filter(n=>Number.isInteger(n)&&n>=0&&n<7)}}
  const es=Date.parse(x.essai)||0;if(demande&&es>=demande-6e4&&x.etat==='encours'){if(ok(x.fait)&&ok(x.total))av=x.fait+' prix reçus sur '+x.total+'.'}else if(demande&&es>=demande-6e4){fini=1;demande=0;try{localStorage.removeItem(KD)}catch(e){}echec=x.etat==='echec'?'Le scan a échoué'+(typeof x.raison==='string'&&x.raison?' : '+x.raison.slice(0,160):'')+'.':''}
  entete();opa();top();if(vue==='mom')mom();if(vue==='moi')scanUI();if(vue==='calc'){champs();res()}};
-if(SITE){let der=0;const lit=async()=>{if(Date.now()-der<5*6e4)return;der=Date.now();try{const x=await fetch(DON+'?t='+Math.floor(Date.now()/3e5));if(!x.ok)throw 0;echec='';recu(await x.json());fetch(DON.replace('prix.json','persos.json')+'?t='+Math.floor(Date.now()/3e5)).then(y=>y.ok?y.json():null).then(y=>y&&recuP(y)).catch(()=>{})}catch(e){der=0;echec='Impossible de lire les derniers prix. Vérifie ta connexion.';if(vue==='moi')scanUI()}};
+if(SITE){let der=0;const lit=async()=>{if(Date.now()-der<5*6e4)return;der=Date.now();try{const x=await fetch(DON+'?t='+Math.floor(Date.now()/3e5));if(!x.ok)throw 0;echec='';recu(await x.json());fetch(DON.replace('prix.json','persos.json')+'?t='+Math.floor(Date.now()/3e5)).then(y=>y.ok?y.json():null).then(y=>y&&recuP(y)).catch(()=>{});fetch(DON.replace('prix.json','previsions.json')+'?t='+Math.floor(Date.now()/3e5)).then(y=>y.ok?y.json():null).then(recuV).catch(()=>{})}catch(e){der=0;echec='Impossible de lire les derniers prix. Vérifie ta connexion.';if(vue==='moi')scanUI()}};
  lit();setInterval(lit,10*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lit()})}
 else (async()=>{const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
  const db=await use('db');let vu=0,pret;const lu=new Promise(k=>pret=k);

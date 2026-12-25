@@ -4,6 +4,7 @@ Lit la clé dans BLIZZARD_CLIENT_ID et BLIZZARD_CLIENT_SECRET, met à jour prix.
 et etat.json.gz (annonces du relevé précédent, pour estimer les ventes). Prix en pièces d'argent.
 Usage : python releve.py <dossier des données> <fichier de départ>
 """
+import previsions
 import base64, datetime as dt, email.utils, gzip, json, os, statistics, sys, time, urllib.error, urllib.request
 
 MAISON = 110  # Alliance, PvP
@@ -79,7 +80,13 @@ def traiter(prix, etat, annonces, quand):
     for o, d in prix['o'].items():
         h = prix['h'].setdefault(o, {})
         h['s'] = {k: v for k, v in h.get('s', {}).items() if k > lim_s}
-        h['p'] = {k: v for k, v in h.get('p', {}).items() if k > lim_s}
+        hp = etat.setdefault('hp', {}).setdefault(o, {})
+        hp.update(h.pop('p', {}))
+        etat['hp'][o] = hp = {k: v for k, v in hp.items() if k > lim_s}
+        hv = {k: v for k, v in etat.setdefault('hv', {}).get(o, {}).items() if k > lim_s}
+        for x in etat['v']:  # ventes estimées dans l'heure qui précède chaque relevé
+            hv.setdefault(x[0][:13], round(x[2].get(o, 0) / x[1]))
+        etat['hv'][o] = hv
         h['j'] = {k: v for k, v in h.get('j', {}).items() if k > lim_j}
         lots = par.get(o, [])
         h['s'][heure] = sum(q for _, q in lots)
@@ -91,7 +98,7 @@ def traiter(prix, etat, annonces, quand):
         h['j'][jour] = round((h['j'].get(jour, 0) * n + m) / (n + 1), 4) if n else round(m, 4)
         etat['n'][o] = n + 1
         d['p'], d['t'] = round(min(lots)[0], 4), T
-        h['p'][heure] = [d['p'], round(m, 4)]  # prix le plus bas et prix moyen, heure par heure
+        hp[heure] = [d['p'], round(m, 4)]  # prix le plus bas et prix moyen, heure par heure
         il_y_a = h['j'].get((quand - dt.timedelta(days=7)).strftime('%Y-%m-%d'))
         d.pop('d7', None)
         if il_y_a:
@@ -126,6 +133,11 @@ def main():
     ref = {o: (d['p'], d.get('t')) for o, d in prix['o'].items()}
     par = traiter(prix, etat, A, quand)
     os.makedirs(dossier, exist_ok=True)
+    try:
+        prev = previsions.calculer(prix, etat, quand)
+        json.dump(prev, open(os.path.join(dossier, 'previsions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    except Exception as e:  # une panne des prévisions ne doit jamais bloquer les prix
+        print('::warning::Prévisions non calculées :', type(e).__name__, e)
     json.dump(prix, open(fp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     with gzip.open(fe, 'wt') as f:
         json.dump(etat, f, separators=(',', ':'))
