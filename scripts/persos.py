@@ -7,7 +7,7 @@ import concurrent.futures, json, os, sys, urllib.error, urllib.parse, urllib.req
 from releve import jeton
 
 API = 'https://eu.api.blizzard.com'
-METIERS = {171: 'alch', 164: 'forg', 333: 'ench', 165: 'cuir', 197: 'cout', 202: 'inge',
+METIERS = {171: 'alch', 164: 'forge', 333: 'ench', 165: 'cuir', 197: 'cout', 202: 'inge',
            186: 'mine', 185: 'cuis', 129: 'soin', 182: 'herb', 393: 'depe'}
 
 

@@ -102,6 +102,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 
 <section id="v-moi" hidden><div class="w">
 <h2>Mon joueur</h2><div class="card"><label>Pseudo<input class="txt" id="nom" maxlength="24" autocomplete="off"></label></div>
+<div class="card" id="pers" hidden><h3>Mes personnages</h3><p class="n">Touche le tien : ses métiers, ses niveaux et ses recettes se remplissent seuls.</p><div id="lper"></div><p class="n" id="tper" style="margin-top:8px"></p></div>
 <div class="card" id="part"><h3>Partager l’appli</h3><p class="n" id="prive" hidden><b>À faire une seule fois :</b> tant que l’appli est privée, le lien ne s’ouvre que pour toi. Ouvre le menu Partager de Claude, sur la page de l’appli, et choisis « toute personne disposant du lien ».</p>
 <button class="go" id="copie" type="button">Copier l’invitation</button><a class="go sec" id="wa" target="_blank" rel="noopener">Envoyer par WhatsApp</a>
 <p class="n" id="cok" aria-live="polite"></p><p class="lien" id="lien">https://pupitre-app.github.io/Idle-Rich/</p>
@@ -116,7 +117,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 29 du 25/12/2026</summary>
+<details><summary>Version 30 du 25/12/2026</summary>
+<p class="n"><b>Version 30.</b> Relie ton personnage dans Moi : ses métiers, ses niveaux et ses recettes connues viennent de Blizzard.</p>
 <p class="n"><b>Version 29.</b> Les meilleurs objets à fabriquer maintenant passent en premier, avec le lot conseillé. Les longues recharges ont leur propre liste, et les OPA deviennent une simple info en bas.</p>
 <p class="n"><b>Version 28.</b> Dans le Top, les alertes OPA suivent le métier choisi. Une pastille rouge compte les alertes de chacun de tes métiers.</p>
 <p class="n"><b>Version 27.</b> Alertes OPA : au moins une par métier coché, le nom du métier affiché, et un bouton pour les voir toutes.</p>
@@ -221,7 +223,7 @@ const M=[
 ].map(([id,n,c,d,r,v])=>({id,n,c,d,v,r:(r||[]).map(([i,niv,y,c,j,src])=>({i:String(i),niv,y,c,j,src,m:id}))}));
 const R=M.flatMap(m=>m.r),key=q=>q.m+':'+q.i;
 const $=i=>document.getElementById(i),ok=v=>typeof v==='number'&&isFinite(v)&&v>=0;
-const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bud:'0',opa:'m',fait:0,r29:1});
+const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bud:'0',opa:'m',fait:0,r29:1,pe:[]});
 let S=vide(),vue='top';
 const L={};for(const [i,[n,p,v,md,f]] of Object.entries(O))L[i]={n,p,v:v||0,md:md||0,f,t:f==='o'?T0:f==='n'?T2:T1};
 // Ce qu'un marchand paie pour l'objet (prix fixe). Les autres arrivent avec les scans.
@@ -246,7 +248,7 @@ const NW={cl:250332,fo:250349,es:250347,ex:250935,fr:250941,fd:250953,ef:246948,
 const nums=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,x])=>ok(x)));
 const propre=o=>{const b=vide();if(!o||typeof o!=='object')return b;for(const k of ['v','a','s','q','al','d'])b[k]=Object.fromEntries(Object.entries(nums(o[k])).map(([i,x])=>[neuf(i),x]));b.g={...b.g,...nums(o.g)};
  b.met=Object.fromEntries(Object.entries(nums(o.met)).filter(([k])=>M.some(m=>m.id===k)));b.nom=typeof o.nom==='string'?o.nom.slice(0,24):'';
- if(M.some(m=>m.id===o.m))b.m=o.m;if(R.some(q=>key(q)===neuf(o.r)))b.r=neuf(o.r);if('nbmv'.includes(o.tri)&&o.tri&&(o.r29||o.tri!=='b'))b.tri=o.tri;if(['0','20','100','1000'].includes(o.bud))b.bud=o.bud;b.fait=o.fait?1:0;if(['m','s','0'].includes(o.opa))b.opa=o.opa;return b};
+ if(M.some(m=>m.id===o.m))b.m=o.m;if(R.some(q=>key(q)===neuf(o.r)))b.r=neuf(o.r);if('nbmv'.includes(o.tri)&&o.tri&&(o.r29||o.tri!=='b'))b.tri=o.tri;if(['0','20','100','1000'].includes(o.bud))b.bud=o.bud;b.fait=o.fait?1:0;if(['m','s','0'].includes(o.opa))b.opa=o.opa;if(Array.isArray(o.pe))b.pe=o.pe.filter(x=>typeof x==='string').slice(0,20);return b};
 try{const n=JSON.parse(localStorage.getItem(K)),o=JSON.parse(localStorage.getItem('alchimie-v3'));
  if(n)S=propre(n);else if(o){const a=o.a?o.a:Object.fromEntries(Object.entries(o.p||{}).filter(([k])=>k!=='pl'&&k!=='vi'));
   for(const [k,x] of Object.entries(nums(a)))if(AN[k])S.a[AN[k]]=x;for(const [k,x] of Object.entries(nums(o.s)))if(AN[k])S.s[AN[k]]=x;
@@ -289,19 +291,28 @@ const vit=v=>v>=2000?'part très vite':v>=300?'part vite':v>=50?'part bien':v>0?
 const etat=(i,out)=>{const o=L[i],md=H[i]?.md||o.md;if(!md)return ['pas de repère',''];const e=o.p/md-1,s=(e>=0?'+':'−')+Math.round(Math.abs(e)*100)+' %';return out?(e>=.15?['prix haut '+s,'oui']:e<=-.15?['prix bas '+s,'non']:['prix normal '+s,'']):(e<=-.15?['pas cher '+s,'oui']:e>=.15?['cher '+s,'non']:['prix normal '+s,''])};
 
 const chips=()=>{const mien=M.filter(m=>m.id in S.met),reste=M.filter(m=>!(m.id in S.met));$('chips').innerHTML=[...mien,...reste].map(m=>`<button type="button" data-m="${m.id}" aria-pressed="${m.id===S.m}">${ico(m)}${m.n}</button>`).join('')};
+// Personnages lus par le script chez Blizzard (persos.json). S.pe : ceux du joueur.
+let PERS=[];try{const x=JSON.parse(localStorage.getItem('idle-persos'));if(Array.isArray(x))PERS=x}catch(e){}
+const lui=()=>PERS.filter(p=>S.pe.includes(p.s)&&p.met);
+const remplir=()=>{const n={};for(const p of lui())for(const [k,v] of Object.entries(p.met))for(const id of k==='mine'?['mine','mino']:[k])if(met(id))n[id]=Math.max(n[id]||0,v.n);Object.assign(S.met,n)};
+// Le joueur connaît-il la recette ? Oui par défaut quand aucun de ses personnages n'a ce métier.
+const sait=q=>{const p=lui().filter(p=>p.met[q.m]?.r?.length);return !p.length||p.some(p=>p.met[q.m].r.includes(+q.i))};
+const persUI=()=>{$('pers').hidden=!PERS.length;$('lper').innerHTML=PERS.map(p=>{const on=S.pe.includes(p.s);return `<button class="go${on?'':' sec'}" type="button" data-pe="${esc(p.s)}" aria-pressed="${on}" style="margin-top:8px">${on?'✓ ':''}${esc(p.nom)}${p.met?`, ${esc(p.classe.toLowerCase())} ${+p.niv}`:' : introuvable'}</button>`}).join('');
+ $('tper').textContent=lui().map(p=>p.nom+' : '+Object.entries(p.met).filter(([k])=>met(k)).map(([k,v])=>met(k).n.toLowerCase()+' '+v.n).join(', ')+'. Vu en jeu le '+quand(p.vu)+'.').join(' ')||'Il n’est pas dans la liste ? Demande à celui qui t’a envoyé le lien de l’ajouter.'};
+const recuP=x=>{if(!Array.isArray(x))return;PERS=x.filter(p=>p&&typeof p.s==='string'&&typeof p.nom==='string');try{localStorage.setItem('idle-persos',JSON.stringify(PERS))}catch(e){}remplir();tout()};
 // Recharges : longues (plusieurs jours, à part du classement) ou d'une heure (une seule fabrication à la fois)
 const long=q=>/Recharge de \d+ h/.test(q.src||''),heure=q=>(q.src||'').includes(TH);
 // Lot raisonnable : 20 fabrications au plus, et 5 % au plus des ventes d'une journée
 const lot=q=>long(q)||heure(q)?1:Math.max(1,Math.min(20,Math.floor(.05*(L[q.i].v||0)/q.y)));
 const rang=w=>'vs'.includes(w.k)?0:w.k==='o'?1:2;
 const ligne=q=>{const e=eco(q,1),a=avis(q),n=lot(q);return {q,e,a,n,g:n*e.b}};
-const best=()=>{const ms=M.filter(m=>m.id in S.met&&m.r.length),V=new Set,A=ms.flatMap(m=>m.r.filter(q=>q.niv<=S.met[m.id]&&!long(q)).map(ligne)).filter(x=>rang(x.a)===0).sort((a,b)=>b.g-a.g).filter(x=>!V.has(x.q.i)&&V.add(x.q.i)).slice(0,3);
+const best=()=>{const ms=M.filter(m=>m.id in S.met&&m.r.length),V=new Set,A=ms.flatMap(m=>m.r.filter(q=>q.niv<=S.met[m.id]&&!long(q)&&sait(q)).map(ligne)).filter(x=>rang(x.a)===0).sort((a,b)=>b.g-a.g).filter(x=>!V.has(x.q.i)&&V.add(x.q.i)).slice(0,3);
  $('best').hidden=!ms.length;$('best').innerHTML=!ms.length?'':`<div class="opa gain"><h3>À fabriquer maintenant</h3>${A.map(({q,e,n,g})=>`<button type="button" data-r="${key(q)}">${L[q.i].n}<span class="gg">+${money(g)}</span><small>${met(q.m).n}. ${heure(q)?'Une fabrication, puis une heure d’attente':`Lot de ${n}`} : mise ${money(n*e.c)}, bénéfice ${money(e.b)} par fabrication.</small></button>`).join('')||'<p style="margin-top:8px">Rien d’assez intéressant à ton niveau dans tes métiers. Regarde les recettes ci-dessous.</p>'}<p class="n">${A.length?'Tes métiers et tes niveaux, sans les longues recharges. En achetant tous les ingrédients. Photo du '+quand(Math.min(...A.map(x=>L[x.q.i].t)))+'.':''}</p></div>`};
 const top=()=>{best();const m=met(S.m),niv=S.met[m.id];document.documentElement.style.setProperty('--m',m.c);$('tris').hidden=!!m.v;$('cd').hidden=true;$('tri').value=S.tri;$('bud').value=S.bud;
  if(m.v){$('liste').innerHTML=m.v.map(i=>({i:String(i),o:L[i]})).sort((a,b)=>b.o.p-a.o.p).map(({i,o},k)=>{const mar=(o.m||0)>o.p*(1-S.g.tx/100),[t,c]=mar?['marchand : '+money(o.m),'non']:etat(i,1);return `<li><button type="button" data-h="${i}"><span class="rg">${k+1}</span><b>${o.n}</b><span class="big">${money(o.p*(1-S.g.tx/100))}</span><span class="sous"><span>Prix affiché ${money(o.p)}, soit ${money(o.p*20*(1-S.g.tx/100))} les 20 après la taxe</span><span class="tag ${c}">${t}</span></span></button></li>`}).join('');
   $('topn').textContent='Classé par prix à l’unité, taxe déduite. Le temps qu’il faut pour ramasser n’est pas compté.';return}
- const bud=+S.bud,Z=m.r.map(ligne).filter(x=>!bud||x.e.c<=bud).sort((a,b)=>(niv!==undefined?(a.q.niv>niv)-(b.q.niv>niv):0)||(S.tri==='n'?rang(a.a)-rang(b.a)||b.g-a.g:0)||('rm'.includes(a.a.k))-('rm'.includes(b.a.k))||(S.tri==='m'?b.e.mg-a.e.mg:S.tri==='v'?b.e.vj-a.e.vj:b.e.b-a.e.b));
- const A=Z.filter(x=>!long(x.q)),C=Z.filter(x=>long(x.q)),li=({q,e,a:w,n,g},k)=>{const haut=niv!==undefined&&q.niv>niv,j=q.j;return `<li${haut?' class="lock"':''}><button type="button" data-r="${key(q)}"><span class="rg">${k+1}</span><b>${L[q.i].n}${q.y>1?' ×'+q.y:''}<small>Niveau ${q.niv}${haut?', trop haut pour toi':''}</small></b><span class="big${e.b<0?' moins':''}">${money(e.b)}</span><span class="bar">${barre(e)}</span><span class="sous"><span>Coûte ${money(e.c)}, rend ${money(e.net)}</span>${long(q)?`<span><strong>${q.src.match(/Recharge de \d+ h/)[0]}</strong></span>`:heure(q)?'<span><strong>Une par heure</strong></span>':e.b>0?`<span><strong>Lot de ${n} : +${money(g)}</strong></span>`:''}<span class="tag ${VER[w.k][1]}">${VER[w.k][0]}</span>${'roms'.includes(w.k)?`<span>${w.l[0]}</span>`:''}${e.mar?'<span class="tag non">à vendre au marchand</span>':''}<span>${[vit(e.vj),j?`rentable ${j[1]} j sur ${j[2]}`:''].filter(Boolean).join(', ')}</span>${altOk(q)?`<span class="tag oui">achète l’huile toute faite</span>`:''}${evol(q)?`<span class="tag">${evol(q)}</span>`:''}</span></button></li>`};
+ const bud=+S.bud,Z=m.r.map(ligne).filter(x=>!bud||x.e.c<=bud).sort((a,b)=>(niv!==undefined?(a.q.niv>niv)-(b.q.niv>niv):0)||sait(b.q)-sait(a.q)||(S.tri==='n'?rang(a.a)-rang(b.a)||b.g-a.g:0)||('rm'.includes(a.a.k))-('rm'.includes(b.a.k))||(S.tri==='m'?b.e.mg-a.e.mg:S.tri==='v'?b.e.vj-a.e.vj:b.e.b-a.e.b));
+ const A=Z.filter(x=>!long(x.q)),C=Z.filter(x=>long(x.q)),li=({q,e,a:w,n,g},k)=>{const haut=niv!==undefined&&q.niv>niv,inc=!sait(q),j=q.j;return `<li${haut||inc?' class="lock"':''}><button type="button" data-r="${key(q)}"><span class="rg">${k+1}</span><b>${L[q.i].n}${q.y>1?' ×'+q.y:''}<small>Niveau ${q.niv}${haut?', trop haut pour toi':inc?', recette pas apprise':''}</small></b><span class="big${e.b<0?' moins':''}">${money(e.b)}</span><span class="bar">${barre(e)}</span><span class="sous"><span>Coûte ${money(e.c)}, rend ${money(e.net)}</span>${long(q)?`<span><strong>${q.src.match(/Recharge de \d+ h/)[0]}</strong></span>`:heure(q)?'<span><strong>Une par heure</strong></span>':e.b>0?`<span><strong>Lot de ${n} : +${money(g)}</strong></span>`:''}<span class="tag ${VER[w.k][1]}">${VER[w.k][0]}</span>${'roms'.includes(w.k)?`<span>${w.l[0]}</span>`:''}${e.mar?'<span class="tag non">à vendre au marchand</span>':''}<span>${[vit(e.vj),j?`rentable ${j[1]} j sur ${j[2]}`:''].filter(Boolean).join(', ')}</span>${altOk(q)?`<span class="tag oui">achète l’huile toute faite</span>`:''}${evol(q)?`<span class="tag">${evol(q)}</span>`:''}</span></button></li>`};
  $('liste').innerHTML=A.map(li).join('')||'<li>Aucune recette sous ce coût.</li>';$('cd').hidden=!C.length;$('lcd').innerHTML=C.map(li).join('');
  $('topn').textContent=(S.tri==='n'?'Classé par gain sur un lot raisonnable : 20 fabrications au plus, et 5 % au plus des ventes d’une journée. ':'')+'Les fausses affaires probables et les bénéfices trop faibles passent en bas. Bénéfice pour une fabrication, taxe de '+nb(S.g.tx)+' % déduite. Prix les plus bas relevés le '+quand(Math.min(...m.r.map(q=>L[q.i].t)))+' au plus tôt.'};
 const champ=(b,k,n,h,ph)=>`<div class="f"><label for="i-${b}-${k}">${n}<small>${h}</small></label><div class="s"><button type="button" data-b="${b}" data-k="${k}" data-d="-1" aria-label="Baisser : ${n}">−</button><input id="i-${b}-${k}" data-b="${b}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${ok(S[b][k])?nb(S[b][k]):''}"><button type="button" data-b="${b}" data-k="${k}" data-d="1" aria-label="Augmenter : ${n}">+</button></div>${(b==='a'||b==='v')&&ok(S[b][k])?`<div class="mp"><span>Ton prix, ${S.d[b+k]?'saisi le '+quand(S.d[b+k]):'saisi il y a un moment'}. Il ne suit pas le site.</span><button type="button" data-x="${b}" data-k="${k}">Prix du site</button></div>`:''}</div>`;
@@ -389,7 +400,7 @@ const metiers=el=>{el.innerHTML=M.map(m=>`<button type="button" data-t="${m.id}"
 const journal=()=>{const A=R.filter(q=>ok(S.al[key(q)]));$('opt').value=S.opa;
  $('jal').innerHTML=A.map(q=>{const b=marge(q),s=S.al[key(q)],vieux=Date.now()-L[q.i].t>=3*36e5;return `<div class="jl"><button type="button" data-r="${key(q)}">${L[q.i].n}, dès ${money(s)}<small>${met(q.m).n} : ${money(b)} le ${quand(L[q.i].t)}, ${b>=s?(vieux?'atteint, mais relevé trop ancien':'seuil atteint'):'pas encore atteint'}</small></button><button type="button" data-z="${key(q)}" aria-label="Ne plus suivre : ${L[q.i].n}">×</button></div>`}).join('')||'<p style="margin-top:8px;font-weight:700">Aucune recette suivie pour l’instant.</p>';
  const N=M.filter(m=>m.id in S.met&&m.r.length);$('ajal').innerHTML='<option value="">'+(N.length?'Choisir une recette':'Coche d’abord un métier avec des recettes')+'</option>'+N.map(m=>`<optgroup label="${m.n}">${m.r.filter(q=>!ok(S.al[key(q)])).map(q=>`<option value="${key(q)}">${L[q.i].n}</option>`).join('')}</optgroup>`).join('')};
-const moi=()=>{journal();if(document.activeElement!==$('nom'))$('nom').value=S.nom;metiers($('met'));const A=M.filter(m=>m.id in S.met&&!m.v);$('niv').hidden=!A.length;
+const moi=()=>{persUI();journal();if(document.activeElement!==$('nom'))$('nom').value=S.nom;metiers($('met'));const A=M.filter(m=>m.id in S.met&&!m.v);$('niv').hidden=!A.length;
  $('niv').innerHTML=A.map(m=>champ('met',m.id,m.n,'ton niveau','300')).join('');$('reg').innerHTML=champ('g','mi','Bénéfice minimum pour une vraie affaire','en PA, par fabrication','1')+champ('g','tx','Taxe de l’hôtel des ventes','en %','5');scanUI()};
 const entete=()=>{$('titre').textContent={top:'À fabriquer',calc:'Mon calcul',mom:'Le bon moment',moi:'Moi'}[vue];$('qui').textContent=S.nom?'Salut '+S.nom+' !':'PvP Europe, Alliance'};
 const tout=()=>{entete();chips();opa();top();if(vue==='calc')calc();if(vue==='mom')mom();if(vue==='moi')moi();save()};
@@ -402,6 +413,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)
  const c=e.target.closest('#chips [data-m]');if(c){S.m=c.dataset.m;toutes=false;const x=$('chips').scrollLeft;tout();$('chips').scrollLeft=x;$('chips').querySelector(`[data-m="${S.m}"]`).focus({preventScroll:true});return}
  const r=e.target.closest('[data-r]');if(r){S.r=r.dataset.r;sel=null;aller('calc');return}
  const o=e.target.closest('[data-o]');if(o){const i=o.dataset.o,q=met(o.dataset.p).r.find(q=>q.i===i||i in q.c);S.m=o.dataset.p;if(q)S.r=key(q);sel=i;aller('mom');return}
+ const pe=e.target.closest('[data-pe]');if(pe){const s=pe.dataset.pe;S.pe=S.pe.includes(s)?S.pe.filter(x=>x!==s):[...S.pe,s];remplir();if(!(S.m in S.met))S.m=Object.keys(S.met)[0]||S.m;const y=scrollY;tout();scrollTo(0,y);$('lper').querySelector(`[data-pe="${s}"]`)?.focus({preventScroll:true});return}
  const z=e.target.closest('[data-z]');if(z){delete S.al[z.dataset.z];moi();opa();save();$('ajal').focus({preventScroll:true});return}
  const h=e.target.closest('[data-h]');if(h){sel=h.dataset.h;aller('mom');return}
  const i=e.target.closest('#mom [data-i]');if(i){sel=i.dataset.i;mom();$('mom').querySelector(`[data-i="${sel}"]`).focus({preventScroll:true});return}
@@ -444,7 +456,7 @@ const recu=x=>{if(!x)return;for(const [i,o] of Object.entries(x.o||{})){if(!L[i]
  for(const [i,h] of Object.entries(x.h||{})){if(!L[i]||!h)continue;H[i]={s:Object.fromEntries(Object.entries(h.s&&typeof h.s==='object'?h.s:{}).filter(([d,v])=>/^\d{4}-\d\d-\d\dT\d\d$/.test(d)&&ok(v))),j:jours(h.j),md:x.o?.[i]?.md||(ok(h.md)?h.md:0),u:Object.values(h.u||{}).map(z=>String(z).split('-').map(Number)).filter(z=>z.length===2&&z.every(n=>n>=0&&n<=24)),w:Object.values(h.w||{}).filter(n=>Number.isInteger(n)&&n>=0&&n<7)}}
  const es=Date.parse(x.essai)||0;if(demande&&es>=demande-6e4&&x.etat==='encours'){if(ok(x.fait)&&ok(x.total))av=x.fait+' prix reçus sur '+x.total+'.'}else if(demande&&es>=demande-6e4){fini=1;demande=0;try{localStorage.removeItem(KD)}catch(e){}echec=x.etat==='echec'?'Le scan a échoué'+(typeof x.raison==='string'&&x.raison?' : '+x.raison.slice(0,160):'')+'.':''}
  entete();opa();top();if(vue==='mom')mom();if(vue==='moi')scanUI();if(vue==='calc'){champs();res()}};
-if(SITE){let der=0;const lit=async()=>{if(Date.now()-der<5*6e4)return;der=Date.now();try{const x=await fetch(DON+'?t='+Math.floor(Date.now()/3e5));if(!x.ok)throw 0;echec='';recu(await x.json())}catch(e){der=0;echec='Impossible de lire les derniers prix. Vérifie ta connexion.';if(vue==='moi')scanUI()}};
+if(SITE){let der=0;const lit=async()=>{if(Date.now()-der<5*6e4)return;der=Date.now();try{const x=await fetch(DON+'?t='+Math.floor(Date.now()/3e5));if(!x.ok)throw 0;echec='';recu(await x.json());fetch(DON.replace('prix.json','persos.json')+'?t='+Math.floor(Date.now()/3e5)).then(y=>y.ok?y.json():null).then(y=>y&&recuP(y)).catch(()=>{})}catch(e){der=0;echec='Impossible de lire les derniers prix. Vérifie ta connexion.';if(vue==='moi')scanUI()}};
  lit();setInterval(lit,10*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lit()})}
 else (async()=>{const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
  const db=await use('db');let vu=0,pret;const lu=new Promise(k=>pret=k);
