@@ -178,6 +178,8 @@ def calculer(prix, etat, quand):
     CW = {(per, str(j)): commune_semaine(per, str(j)) for per in 'ev' for j in range(7)}
     sortie = {}
     for o, d in prix['o'].items():
+        if not d.get('p'):
+            continue
         hp = {k: x[0] for k, x in etat.get('hp', {}).get(o, {}).items()}
         np_, ns, nv = niveau(hp, fp, o) or d.get('p'), niveau(prix['h'].get(o, {}).get('s', {}), fs, o), niveau(etat.get('hv', {}).get(o, {}), fv, o)
         ent = lambda n, f: [round(n * f(o, c, h)[0]) for c, h in C] if n is not None else []

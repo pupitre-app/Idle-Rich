@@ -42,6 +42,11 @@ jobs:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
         run: python3 scripts/persos.py donnees
+      - name: Alertes Discord
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python3 scripts/alertes.py donnees
       - name: Enregistrer dans la branche donnees
         env:
           TOKEN: ${{ github.token }}

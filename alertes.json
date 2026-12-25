@@ -1,0 +1,8 @@
+{
+  "persos": ["syntha-wo"],
+  "gain_unite": 1,
+  "gain_lot": 50,
+  "repos_heures": 12,
+  "silence": [23, 8],
+  "resume": 18
+}

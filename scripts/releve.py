@@ -52,14 +52,25 @@ def moyenne(lots, part=.3):
     return total / but
 
 
-def traiter(prix, etat, annonces, quand):
+def traiter(prix, etat, annonces, quand, base=None, connues=()):
     """annonces : liste de (id, objet, quantité, prix unitaire en pièces d'argent, temps restant)."""
     T, jour, heure = quand.strftime('%Y-%m-%dT%H:%M:%SZ'), quand.strftime('%Y-%m-%d'), quand.strftime('%Y-%m-%dT%H')
     avant = etat.get('a', {})
+    # Objets suivis en détail : ceux de l'appli, plus les recettes connues des personnages. Le reste du catalogue est suivi en léger.
+    leger = etat.setdefault('l', {})
+    if base:
+        for m, o, _, c, _ in base['r']:
+            if o in connues:
+                for x in [str(o), *c]:
+                    if x not in prix['o'] and x not in base['m']:
+                        prix['o'][x] = {}
+        for x in [*base['n'], *(str(p[0]) for L in base['p'].values() for p in L)]:
+            leger.setdefault(x, {})
+    deb = etat.setdefault('deb', {})
     ecart = (quand - dt.datetime.fromisoformat(etat['t'])).total_seconds() / 3600 if etat.get('t') else None
     par, apres = {}, {}
     for ident, o, q, p, reste in annonces:
-        if o in prix['o']:
+        if o in prix['o'] or o in leger:
             par.setdefault(o, []).append((p, q))
             apres[str(ident)] = [o, q, reste]
     # Ventes estimées : annonces disparues ou entamées. Celles qui allaient expirer (moins de 2 h) sont ignorées.
@@ -72,10 +83,18 @@ def traiter(prix, etat, annonces, quand):
         etat.setdefault('v', []).append([T, round(ecart, 3), parti])
     lim = (quand - dt.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
     etat['v'] = [x for x in etat.get('v', []) if x[0] > lim]
-    couvert = sum(x[1] for x in etat['v'])
+    if avant:
+        for o in [*prix['o'], *leger]:
+            if o not in deb:  # un nouvel objet n'a des ventes estimables qu'à partir du relevé suivant
+                deb[o] = T if o in leger and base else ''
+
+    def ventes(o):
+        L = [x for x in etat['v'] if x[0] > deb.get(o, '')]
+        n = sum(x[1] for x in L)
+        return round(sum(x[2].get(o, 0) for x in L) / n * 24) if n >= 20 else None
     if etat.get('jour') != jour:
         etat['jour'], etat['n'] = jour, {}
-    lim_s = (quand - dt.timedelta(days=10)).strftime('%Y-%m-%dT%H')
+    lim_s = (quand - dt.timedelta(days=4)).strftime('%Y-%m-%dT%H')
     lim_j = (quand - dt.timedelta(days=45)).strftime('%Y-%m-%d')
     for o, d in prix['o'].items():
         h = prix['h'].setdefault(o, {})
@@ -85,13 +104,14 @@ def traiter(prix, etat, annonces, quand):
         etat['hp'][o] = hp = {k: v for k, v in hp.items() if k > lim_s}
         hv = {k: v for k, v in etat.setdefault('hv', {}).get(o, {}).items() if k > lim_s}
         for x in etat['v']:  # ventes estimées dans l'heure qui précède chaque relevé
-            hv.setdefault(x[0][:13], round(x[2].get(o, 0) / x[1]))
+            if x[0] > deb.get(o, ''):
+                hv.setdefault(x[0][:13], round(x[2].get(o, 0) / x[1]))
         etat['hv'][o] = hv
         h['j'] = {k: v for k, v in h.get('j', {}).items() if k > lim_j}
         lots = par.get(o, [])
         h['s'][heure] = sum(q for _, q in lots)
-        if couvert >= 20:
-            d['v'] = round(sum(x[2].get(o, 0) for x in etat['v']) / couvert * 24)
+        if (n := ventes(o)) is not None:
+            d['v'] = n
         if not lots:
             continue
         m, n = moyenne(lots), etat['n'].get(o, 0)
@@ -107,9 +127,53 @@ def traiter(prix, etat, annonces, quand):
         if len(mois) >= 14:
             d['md'] = h['md'] = round(statistics.median(mois), 4)
         d.pop('st', None)  # taux de vente : Blizzard ne le donne pas
+    lim_l = (quand - dt.timedelta(days=30)).strftime('%Y-%m-%d')
+    for o, d in leger.items():
+        if o in prix['o']:
+            continue
+        lots = par.get(o, [])
+        d['s'], d['v'] = sum(q for _, q in lots), ventes(o)
+        if lots:
+            m, n = moyenne(lots), d.get('n', 0) if d.get('d') == jour else 0
+            J = {k: v for k, v in d.get('j', {}).items() if k > lim_l}
+            J[jour] = round((J.get(jour, 0) * n + m) / (n + 1), 3)
+            d.update(p=round(min(lots)[0], 4), t=T, j=J, d=jour, n=n + 1)
     etat['t'], etat['a'] = quand.isoformat(), apres
-    prix.update(essai=T, etat='ok', raison='', fait=len(par), total=len(prix['o']), source='Blizzard')
+    prix.update(essai=T, etat='ok', raison='', fait=sum(o in par for o in prix['o']), total=len(prix['o']), source='Blizzard')
     return par
+
+
+def publier(prix, etat, base, connues, quand):
+    """catalogue.json : les recettes calculables en ce moment, rentables ou connues d'un personnage."""
+    lim = (quand - dt.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    L, hier = etat.get('l', {}), (quand - dt.timedelta(days=1)).strftime('%Y-%m-%d')
+
+    def cours(i):
+        d = prix['o'].get(i) or L.get(i, {})
+        return d['p'] if d.get('p') and d.get('t', '') > lim else None
+
+    def cout(i):
+        return min((x for x in (cours(i), base['m'].get(i)) if x), default=None)
+    R, utiles = {}, set()
+    for m, o, y, c, _ in base['r']:
+        i, v = str(o), cours(str(o))
+        P = [cout(x) for x in c]
+        if not v or None in P:
+            continue
+        b = v * .95 * y - sum(p * n for p, n in zip(P, c.values()))
+        if o not in connues and b < 1:
+            continue
+        pat = [[p[0], p[1], p[2], cours(str(p[0])), L.get(str(p[0]), {}).get('s', 0) if cours(str(p[0])) else 0] for p in base['p'].get(i, [])]
+        R.setdefault(m, []).append([o, y, c, pat])
+        utiles |= {i, *c}
+    O = {}
+    for i in utiles:
+        d = L.get(i, {})
+        if i not in prix['o'] and d.get('p'):
+            J = [d['j'][k] for k in sorted(d.get('j', {}))]
+            O[i] = [d['p'], d.get('v'), d.get('s', 0), d.get('j', {}).get(hier), round(statistics.median(J), 4) if len(J) >= 14 else None, d['t']]
+    return {'t': quand.strftime('%Y-%m-%dT%H:%M:%SZ'), 'r': R, 'o': O, 'm': {i: v for i, v in base['m'].items() if i in utiles},
+            'n': {i: base['n'][i] for i in utiles if i in base['n']}, 'nb': len(base['r'])}
 
 
 def prevoir(dossier, prix, etat, quand):
@@ -132,6 +196,9 @@ def main():
     fp, fe = os.path.join(dossier, 'prix.json'), os.path.join(dossier, 'etat.json.gz')
     prix = json.load(open(fp if os.path.exists(fp) else depart, encoding='utf-8'))
     etat = json.load(gzip.open(fe, 'rt')) if os.path.exists(fe) else {}
+    lire_json = lambda n, x: json.load(open(os.path.join(dossier, n), encoding='utf-8')) if os.path.exists(os.path.join(dossier, n)) else x
+    base = lire_json('base.json', None)
+    connues = {i for p in lire_json('persos.json', []) for x in p.get('met', {}).values() for i in x.get('r', [])}
     tok = jeton()
     print('Clé Blizzard acceptée.')
     com, tete = lire(BASE + '/commodities', tok)
@@ -148,15 +215,22 @@ def main():
           for a in autres.get('auctions') or [] if a.get('buyout') and a.get('quantity')]
     if len(A) < 1000:
         sys.exit(f'Seulement {len(A)} annonces reçues : relevé ignoré.')
-    ref = {o: (d['p'], d.get('t')) for o, d in prix['o'].items()}
-    par = traiter(prix, etat, A, quand)
+    ref = {o: (d.get('p'), d.get('t')) for o, d in prix['o'].items()}
+    par = traiter(prix, etat, A, quand, base, connues)
     os.makedirs(dossier, exist_ok=True)
     prevoir(dossier, prix, etat, quand)
+    if base:
+        try:
+            cat = publier(prix, etat, base, connues, quand)
+            json.dump(cat, open(os.path.join(dossier, 'catalogue.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            print('Catalogue publié :', {m: len(x) for m, x in cat['r'].items()})
+        except Exception as e:
+            print('::warning::Catalogue non publié :', type(e).__name__, e)
     enregistrer(dossier, prix, etat)
     print(f"Maison : {autres.get('name')}. Relevé de {quand:%d/%m %H:%M} UTC. {len(A)} annonces, {len(par)} objets trouvés sur {len(prix['o'])}.")
     print('Absents :', ', '.join(o for o in prix['o'] if o not in par) or 'aucun')
     for o in list(prix['o'])[:40]:
-        print(o, 'avant', ref[o], '| prix', prix['o'][o]['p'], '| moyenne', prix['h'][o]['j'].get(quand.strftime('%Y-%m-%d')),
+        print(o, 'avant', ref.get(o), '| prix', prix['o'][o].get('p'), '| moyenne', prix['h'][o].get('j', {}).get(quand.strftime('%Y-%m-%d')),
               '| en vente', prix['h'][o]['s'][quand.strftime('%Y-%m-%dT%H')], '| ventes', prix['o'][o].get('v'))
 
 
