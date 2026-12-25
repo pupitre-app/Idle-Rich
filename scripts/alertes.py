@@ -1,6 +1,6 @@
 """Envoie les alertes sur Discord par un webhook (secret DISCORD_WEBHOOK). Réglages : alertes.json.
 
-Usage : python alertes.py <dossier des données>
+Usage : python alertes.py <dossier des données>. Un message au plus par relevé.
 """
 import datetime as dt, json, os, statistics, sys, urllib.request
 from zoneinfo import ZoneInfo
