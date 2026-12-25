@@ -32,6 +32,7 @@ a.go{display:grid;place-items:center;text-decoration:none}.lien{overflow-wrap:an
 .store{height:22px;background:repeating-linear-gradient(90deg,var(--m) 0 28px,light-dark(#fff,#fbf6e6) 28px 56px);-webkit-mask:radial-gradient(circle at 14px 8px,#000 14px,transparent 14.5px) 0 0/28px 22px repeat-x;mask:radial-gradient(circle at 14px 8px,#000 14px,transparent 14.5px) 0 0/28px 22px repeat-x}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;max-width:652px;margin:auto}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;width:84px;min-height:76px;border:3px solid transparent;border-radius:18px;background:var(--card);font-size:12px;letter-spacing:-.2px;font-weight:700;padding:6px 0;display:grid;justify-items:center;gap:2px}
+#cds{list-style:none;cursor:pointer;background:var(--btn);border-radius:14px;padding:14px 16px;min-height:52px;font-weight:800;display:flex;justify-content:space-between;align-items:center}#cds::-webkit-details-marker{display:none}#cds::after{content:'▾';font-size:20px}#cd[open] #cds::after{content:'▴'}#cd[open] #cds{margin-bottom:12px}#cd{margin:0 0 14px}
 .opa.inf{background:var(--btn);margin-top:0}.gg{float:right;color:var(--good);font-size:18px;margin-left:8px}#best small{clear:both}
 .chips button[aria-pressed=true]{border-color:var(--ink)}
 .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -79,7 +80,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <div class="w" id="opa" hidden></div>
 <section id="v-top"><div class="w" id="best"></div><div class="chips" id="chips" role="group" aria-label="Métiers"></div>
 <div class="w"><div class="tri" id="tris"><label>Classer par<select id="tri"><option value="n">Du moment</option><option value="b">Bénéfice par fabrication</option><option value="m">Gain par PA misé</option><option value="v">Vente rapide</option></select></label><label>Coût maximum<select id="bud"><option value="0">Sans limite</option><option value="20">20 PA</option><option value="100">1 PO</option><option value="1000">10 PO</option></select></label></div>
-<ul class="rec" id="liste"></ul><details id="cd" hidden><summary>Recettes à longue recharge</summary><p class="n" style="margin:0 0 10px">Très rentables, mais une seule fabrication tous les deux à quatre jours. À lancer dès que la recharge est prête, en plus du reste.</p><ul class="rec" id="lcd"></ul></details><p class="n" id="topn"></p>
+<details id="cd" hidden><summary id="cds"></summary><p class="n" style="margin:0 0 10px">Une seule fabrication à la fois, puis un à quatre jours d’attente. L’arcanite et la légionite partagent la même recharge : choisis la plus rentable.</p><ul class="rec" id="lcd"></ul></details><ul class="rec" id="liste"></ul><p class="n" id="topn"></p>
 <details id="opai" hidden><summary></summary><div></div></details></div></section>
 
 <section id="v-calc" hidden><div class="w">
@@ -117,7 +118,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 31 du 25/12/2026</summary>
+<details><summary>Version 32 du 25/12/2026</summary>
+<p class="n"><b>Version 32.</b> Les transmutations sont juste au-dessus de la liste d’alchimie, avec le meilleur bénéfice affiché.</p>
 <p class="n"><b>Version 31.</b> Chacun a son lien personnel, et peut choisir son personnage dès l’accueil.</p>
 <p class="n"><b>Version 30.</b> Relie ton personnage dans Moi : ses métiers, ses niveaux et ses recettes connues viennent de Blizzard.</p>
 <p class="n"><b>Version 29.</b> Les meilleurs objets à fabriquer maintenant passent en premier, avec le lot conseillé. Les longues recharges ont leur propre liste, et les OPA deviennent une simple info en bas.</p>
@@ -176,7 +178,7 @@ const O={
 5634:['Potion de libre action',31.42,5780,19.77],3824:['Huile des ténèbres',27.09,4779,43.84],3829:['Huile glaciale',31.81,,,'o'],3577:['Barre d’or',12.89,7842,,'o'],12803:['Essence de vie',636.8,,,'o'],7080:['Essence d’eau',329.5,,,'o'],7076:['Essence de terre',110,,,'o'],250335:['Élixir de robustesse supérieure',34.67,,,'o'],249431:['Teinture viridienne',13.9],5633:['Potion de grande rage',6.43,,,'o'],
 250332:['Élixir des clercs',65,1504,80.63,'n'],250349:['Élixir de Force',12.95,2980,21.46,'n'],250347:['Élixir d’Esprit supérieur',29.83,1475,101.85,'n'],250935:['Potion d’explosion de sorts supérieure',12.3,2024,24.72,'n'],250941:['Potion de frénésie supérieure',36.9,1105,79.16,'n'],250953:['Potion de feu draconique',28.99,1727,73.57,'n'],246948:['Eau-de-feu distillée',128,2437,172.45,'n'],250329:['Élixir de la phalange',49.94,8242,126.45,'n'],250951:['Potion de brume caustique',85.83,1068,161.74,'n'],
 6370:['Huile de bouche-noire',13,8906,9,'n'],6358:['Bouche-noire huileux (poisson)',6.08,17475,3.68],3820:['Étouffante',1.87,,3.45],3372:['Fiole plombée',.36,,,'f'],3371:['Fiole vide',.036,,,'f'],8925:['Fiole de cristal',4.64,,,'o'],3356:['Sang-royal',.75],3818:['Pâlerette',3.87,13250,8.01],3369:['Tombeline',8.3,16127,11.3],8836:['Larmes d’Arthas',7.45,,,'o'],8831:['Lotus pourpre',3.33,,,'o'],4625:['Fleur de feu',8.41,,,'o'],8838:['Soleillette',7.6],3358:['Moustache de Khadgar',2.07,,,'o'],3819:['Hivernale',17.97,,,'o'],249274:['Stranglevine (nom anglais)',2.65,20185,6.2,'n'],3355:['Aciérite sauvage',.63,,,'o'],3821:['Dorépine',2.83,,,'o'],8846:['Gromsang',37.98,,,'o'],13464:['Sansam doré',10.19,,,'o'],13465:['Sauge-argent des montagnes',4,,,'o'],8845:['Champignon fantôme',18,,,'o'],12363:['Cristal arcanique',809.8,1729,968.06],248819:['Fel Crystal (nom anglais)',1545.39,255,1335.16,'n'],12808:['Essence de non-mort',51.99,,,'o'],7078:['Essence de feu',49.88,,,'o']};
-const FAV='Nina Surefire, Carmines, ',T47=' Recharge de 47 h, commune à ces transmutations.',TH=' Recharge d’une heure environ.';
+const FAV='Nina Surefire, Carmines, ',T47=' Recharge de 47 h, commune à l’arcanite et à la légionite.',TH=' Recharge d’une heure environ.';
 // métiers : id, nom, couleur, dessin, recettes [objet, niveau, quantité, composants, [bénéfice moyen 7 j, jours rentables, sur], source] ; ou v = liste d'objets à ramasser
 const M=[
 ['alch','Alchimie','#2f9e6e','M9 3h6M10 3v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9',[
@@ -199,9 +201,9 @@ const M=[
 [250951,265,1,{8845:2,3369:2,8925:1},[8.21,19,30],FAV+'180 faveurs du marchand, rang Honoré.'],
 [12360,275,1,{12363:1,12359:1},[1480,30,30],'Alchimiste Pestlezugg (Gadgetzan).'+T47],
 [251290,275,1,{248819:1,251291:1},[1455,30,30],'Tombe au mont Hyjal (Felguard Sentinel, Mazzogore).'+T47],
-[12803,275,1,{7076:1},[378,20,30],'Butin aléatoire, zones 48 à 60.'+T47],
-[7080,275,1,{12808:1},[291,30,30],'Avec une essence de non-mort. Butin aléatoire, zones 47 à 60.'+T47],
-[7076,275,1,{7078:1},[76.29,30,30],'Vendue par Plugger Spazzring (profondeurs de Rochenoire).'+T47]]],
+[12803,275,1,{7076:1},[378,20,30],'Butin aléatoire, zones 48 à 60.'+' Recharge de 23 h.'],
+[7080,275,1,{12808:1},[291,30,30],'Avec une essence de non-mort. Butin aléatoire, zones 47 à 60.'+' Recharge de 23 h.'],
+[7076,275,1,{7078:1},[76.29,30,30],'Vendue par Plugger Spazzring (profondeurs de Rochenoire).'+' Recharge de 23 h.']]],
 ['forge','Forge','#5b6b85','M4 8h11c0 3 3 4 5 4v2c-4 0-6 1-7 3h2v3H6v-3h2c0-3-4-4-4-9z',[
 [279955,300,1,{273127:1,12359:5,8170:2},[42.33,29,30]],[18262,300,1,{7067:2,12365:3},[79.7,15,15]],[279262,300,1,{274030:2,251290:1,251291:10},[7149,15,15]],[16206,250,1,{12360:3,12644:1},[238,30,30]],[12404,225,1,{12365:1},[1.75,30,30]],[7966,175,1,{7912:4},[2.2,30,30]],[7964,175,1,{7912:1},0]]],
 ['ench','Enchantement','#d1477a','M12 3l2.200 6.300L21 12l-6.800 2.700L12 21l-2.200-6.300L3 12l6.800-2.700zM19 3v4M17 5h4',[
@@ -318,7 +320,7 @@ const top=()=>{best();const m=met(S.m),niv=S.met[m.id];document.documentElement.
   $('topn').textContent='Classé par prix à l’unité, taxe déduite. Le temps qu’il faut pour ramasser n’est pas compté.';return}
  const bud=+S.bud,Z=m.r.map(ligne).filter(x=>!bud||x.e.c<=bud).sort((a,b)=>(niv!==undefined?(a.q.niv>niv)-(b.q.niv>niv):0)||sait(b.q)-sait(a.q)||(S.tri==='n'?rang(a.a)-rang(b.a)||b.g-a.g:0)||('rm'.includes(a.a.k))-('rm'.includes(b.a.k))||(S.tri==='m'?b.e.mg-a.e.mg:S.tri==='v'?b.e.vj-a.e.vj:b.e.b-a.e.b));
  const A=Z.filter(x=>!long(x.q)),C=Z.filter(x=>long(x.q)),li=({q,e,a:w,n,g},k)=>{const haut=niv!==undefined&&q.niv>niv,inc=!sait(q),j=q.j;return `<li${haut||inc?' class="lock"':''}><button type="button" data-r="${key(q)}"><span class="rg">${k+1}</span><b>${L[q.i].n}${q.y>1?' ×'+q.y:''}<small>Niveau ${q.niv}${haut?', trop haut pour toi':inc?', recette pas apprise':''}</small></b><span class="big${e.b<0?' moins':''}">${money(e.b)}</span><span class="bar">${barre(e)}</span><span class="sous"><span>Coûte ${money(e.c)}, rend ${money(e.net)}</span>${long(q)?`<span><strong>${q.src.match(/Recharge de \d+ h/)[0]}</strong></span>`:heure(q)?'<span><strong>Une par heure</strong></span>':e.b>0?`<span><strong>Lot de ${n} : +${money(g)}</strong></span>`:''}<span class="tag ${VER[w.k][1]}">${VER[w.k][0]}</span>${'roms'.includes(w.k)?`<span>${w.l[0]}</span>`:''}${e.mar?'<span class="tag non">à vendre au marchand</span>':''}<span>${[vit(e.vj),j?`rentable ${j[1]} j sur ${j[2]}`:''].filter(Boolean).join(', ')}</span>${altOk(q)?`<span class="tag oui">achète l’huile toute faite</span>`:''}${evol(q)?`<span class="tag">${evol(q)}</span>`:''}</span></button></li>`};
- $('liste').innerHTML=A.map(li).join('')||'<li>Aucune recette sous ce coût.</li>';$('cd').hidden=!C.length;$('lcd').innerHTML=C.map(li).join('');
+ $('liste').innerHTML=A.map(li).join('')||'<li>Aucune recette sous ce coût.</li>';$('cd').hidden=!C.length;if(C.length){const M1=Math.max(...C.map(x=>x.e.b));$('cds').textContent=(S.m==='alch'?'Transmutations':'Longues recharges')+(M1>0?' : jusqu’à +'+money(M1):'')}$('lcd').innerHTML=C.map(li).join('');
  $('topn').textContent=(S.tri==='n'?'Classé par gain sur un lot raisonnable : 20 fabrications au plus, et 5 % au plus des ventes d’une journée. ':'')+'Les fausses affaires probables et les bénéfices trop faibles passent en bas. Bénéfice pour une fabrication, taxe de '+nb(S.g.tx)+' % déduite. Prix les plus bas relevés le '+quand(Math.min(...m.r.map(q=>L[q.i].t)))+' au plus tôt.'};
 const champ=(b,k,n,h,ph)=>`<div class="f"><label for="i-${b}-${k}">${n}<small>${h}</small></label><div class="s"><button type="button" data-b="${b}" data-k="${k}" data-d="-1" aria-label="Baisser : ${n}">−</button><input id="i-${b}-${k}" data-b="${b}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${ok(S[b][k])?nb(S[b][k]):''}"><button type="button" data-b="${b}" data-k="${k}" data-d="1" aria-label="Augmenter : ${n}">+</button></div>${(b==='a'||b==='v')&&ok(S[b][k])?`<div class="mp"><span>Ton prix, ${S.d[b+k]?'saisi le '+quand(S.d[b+k]):'saisi il y a un moment'}. Il ne suit pas le site.</span><button type="button" data-x="${b}" data-k="${k}">Prix du site</button></div>`:''}</div>`;
 // remplace le contenu sans fermer le clavier : si un champ est en cours de saisie, on ne met à jour que le reste
