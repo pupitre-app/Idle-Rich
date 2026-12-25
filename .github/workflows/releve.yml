@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/**', '.github/workflows/releve.yml']
+    paths: ['scripts/**', 'joueurs.json', '.github/workflows/releve.yml']
 permissions:
   contents: write
 concurrency: releve
@@ -29,6 +29,13 @@ jobs:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
         run: python3 scripts/releve.py donnees scripts/depart.json
+      - name: Lire les personnages
+        if: always()
+        continue-on-error: true
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: python3 scripts/persos.py
       - name: Enregistrer dans la branche donnees
         env:
           TOKEN: ${{ github.token }}
