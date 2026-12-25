@@ -14,7 +14,7 @@ concurrency: releve
 jobs:
   releve:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - name: Reprendre les données précédentes
@@ -24,6 +24,12 @@ jobs:
             git fetch --depth 1 origin donnees
             git archive FETCH_HEAD | tar -x -C donnees
           fi
+      - name: Catalogue des recettes
+        continue-on-error: true
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: python3 -u scripts/catalogue.py donnees
       - name: Relever les prix
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
