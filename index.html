@@ -117,7 +117,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 30 du 25/12/2026</summary>
+<details><summary>Version 31 du 25/12/2026</summary>
+<p class="n"><b>Version 31.</b> Chacun a son lien personnel, et peut choisir son personnage dès l’accueil.</p>
 <p class="n"><b>Version 30.</b> Relie ton personnage dans Moi : ses métiers, ses niveaux et ses recettes connues viennent de Blizzard.</p>
 <p class="n"><b>Version 29.</b> Les meilleurs objets à fabriquer maintenant passent en premier, avec le lot conseillé. Les longues recharges ont leur propre liste, et les OPA deviennent une simple info en bas.</p>
 <p class="n"><b>Version 28.</b> Dans le Top, les alertes OPA suivent le métier choisi. Une pastille rouge compte les alertes de chacun de tes métiers.</p>
@@ -153,7 +154,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <button type="button" data-v="moi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Moi</button></div></nav>
 
 <div id="hello" hidden role="dialog" aria-modal="true" aria-labelledby="ht"><div class="w"><p class="mq">Idle Rich, les métiers de WoW Forever</p><h1 id="ht">Qui es-tu ?</h1><p>Choisis un pseudo et tes métiers, autant que tu veux, tous personnages confondus. Pas de mot de passe : tout reste sur ton téléphone.</p>
-<label>Pseudo<input class="txt" id="hnom" maxlength="24" autocomplete="off"></label><p style="font-weight:800">Tes métiers</p><div class="met" id="hmet"></div><button class="go" id="hok" type="button">C’est parti</button></div></div>
+<div id="hper" class="card" hidden style="margin:14px 0"><h3>Ton personnage est ici ?</h3><p class="n">Touche-le : ses métiers et ses recettes se remplissent seuls.</p><div id="hlis"></div></div><label>Pseudo<input class="txt" id="hnom" maxlength="24" autocomplete="off"></label><p style="font-weight:800">Tes métiers</p><div class="met" id="hmet"></div><button class="go" id="hok" type="button">C’est parti</button></div></div>
 
 <script>
 {
@@ -299,7 +300,11 @@ const remplir=()=>{const n={};for(const p of lui())for(const [k,v] of Object.ent
 const sait=q=>{const p=lui().filter(p=>p.met[q.m]?.r?.length);return !p.length||p.some(p=>p.met[q.m].r.includes(+q.i))};
 const persUI=()=>{$('pers').hidden=!PERS.length;$('lper').innerHTML=PERS.map(p=>{const on=S.pe.includes(p.s);return `<button class="go${on?'':' sec'}" type="button" data-pe="${esc(p.s)}" aria-pressed="${on}" style="margin-top:8px">${on?'✓ ':''}${esc(p.nom)}${p.met?`, ${esc(p.classe.toLowerCase())} ${+p.niv}`:' : introuvable'}</button>`}).join('');
  $('tper').textContent=lui().map(p=>p.nom+' : '+Object.entries(p.met).filter(([k])=>met(k)).map(([k,v])=>met(k).n.toLowerCase()+' '+v.n).join(', ')+'. Vu en jeu le '+quand(p.vu)+'.').join(' ')||'Il n’est pas dans la liste ? Demande à celui qui t’a envoyé le lien de l’ajouter.'};
-const recuP=x=>{if(!Array.isArray(x))return;PERS=x.filter(p=>p&&typeof p.s==='string'&&typeof p.nom==='string');try{localStorage.setItem('idle-persos',JSON.stringify(PERS))}catch(e){}remplir();tout()};
+// Choix du personnage à l'accueil, ou par un lien personnel : ?perso=prenom-nom
+const choisir=s=>{const p=PERS.find(p=>p.s===s&&p.met);if(!p)return false;if(!S.pe.includes(s))S.pe.push(s);if(!S.fait){S.met={};S.nom=S.nom||p.nom.split(' ')[0].slice(0,24)}remplir();if(!(S.m in S.met))S.m=Object.keys(S.met)[0]||S.m;const q=met(S.m).r[0];if(q&&cur().m!==S.m)S.r=key(q);S.fait=1;$('hello').hidden=true;return true};
+const hperUI=()=>{const A=PERS.filter(p=>p.met);$('hper').hidden=!A.length;$('hlis').innerHTML=A.map(p=>`<button class="go sec" type="button" data-hp="${esc(p.s)}" style="margin-top:8px">${esc(p.nom)}, ${esc(p.classe.toLowerCase())} ${+p.niv}</button>`).join('')};
+const parLien=()=>{const s=new URLSearchParams(location.search).get('perso');if(s&&choisir(s.toLowerCase())){history.replaceState(null,'',location.pathname);aller('top');return true}};
+const recuP=x=>{if(!Array.isArray(x))return;PERS=x.filter(p=>p&&typeof p.s==='string'&&typeof p.nom==='string');try{localStorage.setItem('idle-persos',JSON.stringify(PERS))}catch(e){}hperUI();if(parLien())return;remplir();tout()};
 // Recharges : longues (plusieurs jours, à part du classement) ou d'une heure (une seule fabrication à la fois)
 const long=q=>/Recharge de \d+ h/.test(q.src||''),heure=q=>(q.src||'').includes(TH);
 // Lot raisonnable : 20 fabrications au plus, et 5 % au plus des ventes d'une journée
@@ -424,6 +429,7 @@ $('opt').addEventListener('change',e=>{S.opa=e.target.value;opa();save()});
 $('ajal').addEventListener('change',e=>{const q=R.find(q=>key(q)===e.target.value);if(!q)return;S.m=q.m;S.r=key(q);S.al[S.r]=Math.max(0,Math.round(marge(q)*100)/100);sel=null;aller('calc');$('seuil').scrollIntoView({block:'center'});$('seuil').querySelector('input').focus({preventScroll:true})});
 $('tri').addEventListener('change',e=>{S.tri=e.target.value;top();save()});$('bud').addEventListener('change',e=>{S.bud=e.target.value;top();save()});
 $('met').addEventListener('click',bascule);$('hmet').addEventListener('click',bascule);$('g').addEventListener('pointermove',vise);$('g').addEventListener('pointerdown',vise);
+$('hlis').addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(b){if($('hnom').value.trim())S.nom=$('hnom').value.trim();if(choisir(b.dataset.hp))aller('top')}});
 $('hok').addEventListener('click',()=>{S.nom=$('hnom').value.trim();S.fait=1;const m=Object.keys(S.met)[0];if(m&&!(S.m in S.met)){S.m=m}const q=met(S.m).r[0];if(q&&cur().m!==S.m)S.r=key(q);$('hello').hidden=true;aller('top')});
 let raz=0;$('raz').addEventListener('click',()=>{if(!raz){raz=1;$('raz').textContent='Toucher encore pour tout effacer';setTimeout(()=>{raz=0;$('raz').textContent='Effacer mes réglages'},4000);return}raz=0;$('raz').textContent='Effacer mes réglages';S=vide();accueil()});
 const accueil=()=>{$('hnom').value=S.nom;metiers($('hmet'));$('hello').hidden=false};
