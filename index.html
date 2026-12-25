@@ -114,7 +114,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 26 du 24/12/2026</summary>
+<details><summary>Version 27 du 25/12/2026</summary>
+<p class="n"><b>Version 27.</b> Alertes OPA : au moins une par métier coché, le nom du métier affiché, et un bouton pour les voir toutes.</p>
 <p class="n"><b>Version 26.</b> Avis corrigés : un stock presque vide avec beaucoup d’acheteurs devient « Bon moment pour vendre », et un bénéfice sous 1 PA n’est plus une vraie affaire. Ce minimum se règle dans Moi.</p>
 <p class="n"><b>Version 25.</b> L’appli peut s’installer sur le téléphone, avec son icône.</p>
 <p class="n"><b>Version 24.</b> Site GitHub : relevé plus tôt, heure exacte de la photo de Blizzard, et avertissement si les prix ont du retard.</p>
@@ -340,8 +341,12 @@ const dernier=i=>{const E=Object.entries({...SB[i],...H[i]?.s}).sort();if(!E.len
 // recettes ou listes de récolte du joueur qui utilisent l'objet i
 const mesR=()=>R.filter(q=>S.opa==='s'?ok(S.al[key(q)]):q.m in S.met),suivi=i=>mesR().some(q=>q.i===i||i in q.c)||S.opa==='m'&&M.some(m=>m.id in S.met&&m.v?.some(x=>String(x)===i));
 const alertes=()=>S.opa==='0'?[]:Object.keys(L).filter(suivi).map(i=>[i,dernier(i)]).filter(([i,d])=>d&&L[i].v>=300&&d[1]<.07*L[i].v&&Date.now()-d[0]<3*36e5).map(([i,d])=>({i,t:d[0],n:d[1],haut:L[i].md>0&&L[i].p>1.2*L[i].md})).sort((a,b)=>a.n/L[a.i].v-b.n/L[b.i].v);
-const opa=()=>{const A=alertes(),G=gains(),tot=A.length+G.length,n=document.querySelector('.nav [data-v=mom]');n.classList.toggle('al',!!tot);n.setAttribute('aria-label',tot?'Moment, alerte':'Moment');$('opa').hidden=!tot||vue!=='mom'&&vue!=='top';
- $('opa').innerHTML=(G.length?`<div class="opa gain"><h3>Ton seuil de bénéfice est atteint</h3>${G.map(a=>`<button type="button" data-r="${key(a.q)}">${L[a.q.i].n} : ${money(a.b)}<small>Ton seuil : ${money(a.s)}. Prix du ${quand(L[a.q.i].t)}.</small></button>`).join('')}</div>`:'')+(A.length?`<div class="opa"><h3>Alerte OPA : stock presque vide</h3>${A.slice(0,3).map(a=>`<button type="button" data-o="${a.i}">${L[a.i].n} : ${ent(a.n)} en vente<small>${money(L[a.i].p)} le ${quand(a.t)}, prix ${a.haut?'déjà haut : si tu en as, vends':'pas encore monté'}. Tout racheter : au moins ${money(a.n*L[a.i].p)}.</small></button>`).join('')}<p class="n">${A.length>3?'Et '+(A.length-3)+' autre'+(A.length>4?'s':'')+'. ':''}Sur la potion de libre action, en un mois : 9 alertes, prix monté d’au moins 10 % dans les 6 h 7 fois, d’au moins 15 % 4 fois. Seuil non vérifié sur les autres objets.</p></div>`:'')};
+// Métier du joueur auquel rattacher une alerte, puis une alerte par métier d'abord
+const metA=i=>(S.opa==='s'?M.filter(m=>m.r.some(q=>ok(S.al[key(q)])&&(q.i===i||i in q.c))):M.filter(m=>m.id in S.met&&(m.r.some(q=>q.i===i||i in q.c)||m.v?.some(x=>String(x)===i))));
+const tour=A=>{const n={};return A.map(a=>{const ms=metA(a.i).map(m=>m.id),m=ms.sort((x,y)=>(n[x]||0)-(n[y]||0))[0];n[m]=(n[m]||0)+1;return {...a,m,r:n[m]}}).sort((a,b)=>a.r-b.r)};
+let toutes=false;
+const opa=()=>{const A=tour(alertes()),lim=toutes?A.length:Math.max(3,A.filter(a=>a.r===1).length),G=gains(),tot=A.length+G.length,n=document.querySelector('.nav [data-v=mom]');n.classList.toggle('al',!!tot);n.setAttribute('aria-label',tot?'Moment, alerte':'Moment');$('opa').hidden=!tot||vue!=='mom'&&vue!=='top';
+ $('opa').innerHTML=(G.length?`<div class="opa gain"><h3>Ton seuil de bénéfice est atteint</h3>${G.map(a=>`<button type="button" data-r="${key(a.q)}">${L[a.q.i].n} : ${money(a.b)}<small>Ton seuil : ${money(a.s)}. Prix du ${quand(L[a.q.i].t)}.</small></button>`).join('')}</div>`:'')+(A.length?`<div class="opa"><h3>Alerte OPA : stock presque vide</h3>${A.slice(0,lim).map(a=>`<button type="button" data-o="${a.i}">${L[a.i].n} : ${a.n?ent(a.n)+' en vente':'plus rien en vente'}<small>${met(a.m).n}. ${a.n?`${money(L[a.i].p)} le ${quand(a.t)}, prix ${a.haut?'déjà haut : si tu en as, vends':'pas encore monté'}. Tout racheter : au moins ${money(a.n*L[a.i].p)}.`:`Vide le ${quand(a.t)}. Dernier prix vu : ${money(L[a.i].p)}.`}</small></button>`).join('')}${A.length>3?`<button type="button" id="opt2" aria-expanded="${toutes}">${toutes?'Réduire':'Voir les '+A.length+' alertes'}</button>`:''}<p class="n">Sur la potion de libre action, en un mois : 9 alertes, prix monté d’au moins 10 % dans les 6 h 7 fois, d’au moins 15 % 4 fois. Seuil non vérifié sur les autres objets.</p></div>`:'')};
 // Vraie ou fausse affaire : ventes, stock, taux de vente et prix comparé à l'habitude. Seuils choisis à la main.
 const VER={r:['Fausse affaire probable','non'],o:['Prudence','att'],v:['Vraie affaire','oui'],s:['Bon moment pour vendre','oui'],m:['Bénéfice trop faible','att'],p:['Pas rentable','non'],x:['Pas assez de données','']};
 const avis=q=>{const o=L[q.i],b=marge(q),D=dernier(q.i),s=D&&Date.now()-D[0]<24*36e5?D[1]:null,v=o.v,j=s!==null&&v?s/v:null,e=o.md?o.p/o.md-1:null,pc=x=>Math.round(Math.abs(x)*100)+' %',R=[],O=[],P=[],mi=ok(S.g.mi)?S.g.mi:1;
@@ -384,6 +389,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)
  const i=e.target.closest('#mom [data-i]');if(i){sel=i.dataset.i;mom();$('mom').querySelector(`[data-i="${sel}"]`).focus({preventScroll:true});return}
  const n=e.target.closest('.nav [data-v]');if(n)aller(n.dataset.v)});
 $('toutsite').addEventListener('click',()=>{const q=cur();for(const [b,k] of [['v',q.i],...Object.keys(q.c).map(k=>['a',k])]){delete S[b][k];delete S.d[b+k]}save();calc();top();opa()});
+$('opa').addEventListener('click',e=>{if(e.target.closest('#opt2')){toutes=!toutes;opa();$('opt2')?.focus({preventScroll:true})}});
 $('opt').addEventListener('change',e=>{S.opa=e.target.value;opa();save()});
 $('ajal').addEventListener('change',e=>{const q=R.find(q=>key(q)===e.target.value);if(!q)return;S.m=q.m;S.r=key(q);S.al[S.r]=Math.max(0,Math.round(marge(q)*100)/100);sel=null;aller('calc');$('seuil').scrollIntoView({block:'center'});$('seuil').querySelector('input').focus({preventScroll:true})});
 $('tri').addEventListener('change',e=>{S.tri=e.target.value;top();save()});$('bud').addEventListener('change',e=>{S.bud=e.target.value;top();save()});
