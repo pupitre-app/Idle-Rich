@@ -112,6 +112,21 @@ def traiter(prix, etat, annonces, quand):
     return par
 
 
+def prevoir(dossier, prix, etat, quand):
+    try:
+        prev = previsions.calculer(prix, etat, quand)
+        json.dump(prev, open(os.path.join(dossier, 'previsions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    except Exception as e:  # une panne des prévisions ne doit jamais bloquer les prix
+        print('::warning::Prévisions non calculées :', type(e).__name__, e)
+
+
+def enregistrer(dossier, prix, etat):
+    json.dump(prix, open(os.path.join(dossier, 'prix.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    with gzip.open(os.path.join(dossier, 'etat.json.gz'), 'wt') as f:
+        json.dump(etat, f, separators=(',', ':'))
+    open(os.path.join(dossier, 'nouveau'), 'w').close()
+
+
 def main():
     dossier, depart = sys.argv[1:3]
     fp, fe = os.path.join(dossier, 'prix.json'), os.path.join(dossier, 'etat.json.gz')
@@ -123,6 +138,9 @@ def main():
     date = tete.get('Last-Modified')
     quand = email.utils.parsedate_to_datetime(date).astimezone(UTC) if date else dt.datetime.now(UTC).replace(microsecond=0)
     if etat.get('t') and quand <= dt.datetime.fromisoformat(etat['t']):
+        if not os.path.exists(os.path.join(dossier, 'previsions.json')):
+            prevoir(dossier, prix, etat, dt.datetime.fromisoformat(etat['t']))
+            enregistrer(dossier, prix, etat)
         return print('Pas de nouveau relevé chez Blizzard depuis', etat['t'])
     autres, _ = lire(BASE, tok)
     A = [(a['id'], str(a['item']['id']), a['quantity'], a['unit_price'] / 100, a.get('time_left', '')) for a in com.get('auctions') or []]
@@ -133,15 +151,8 @@ def main():
     ref = {o: (d['p'], d.get('t')) for o, d in prix['o'].items()}
     par = traiter(prix, etat, A, quand)
     os.makedirs(dossier, exist_ok=True)
-    try:
-        prev = previsions.calculer(prix, etat, quand)
-        json.dump(prev, open(os.path.join(dossier, 'previsions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    except Exception as e:  # une panne des prévisions ne doit jamais bloquer les prix
-        print('::warning::Prévisions non calculées :', type(e).__name__, e)
-    json.dump(prix, open(fp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    with gzip.open(fe, 'wt') as f:
-        json.dump(etat, f, separators=(',', ':'))
-    open(os.path.join(dossier, 'nouveau'), 'w').close()
+    prevoir(dossier, prix, etat, quand)
+    enregistrer(dossier, prix, etat)
     print(f"Maison : {autres.get('name')}. Relevé de {quand:%d/%m %H:%M} UTC. {len(A)} annonces, {len(par)} objets trouvés sur {len(prix['o'])}.")
     print('Absents :', ', '.join(o for o in prix['o'] if o not in par) or 'aucun')
     for o in list(prix['o'])[:40]:
