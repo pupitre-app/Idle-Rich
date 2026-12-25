@@ -348,7 +348,7 @@ let plus=false;
 // Recettes que le joueur n'a pas, classées par rapidité à rembourser le patron
 const apprendre=()=>{const m=met(S.m),el=$('appr'),niv=S.met[m.id];if(!CAT||niv===undefined||m.v||!lui().some(p=>p.met[m.id]?.r?.length)){el.innerHTML='';$('apd').hidden=true;return}
  const A=m.r.filter(q=>!sait(q)&&q.niv>0).map(q=>{const P=PAT[key(q)]||[],hv=P.filter(p=>ok(p.p)&&p.p>0).sort((a,b)=>a.p-b.p)[0],pnj=/vendue? |Pestlezugg/i.test(q.src||'')?P.find(p=>p.base>0):null,x=ligne(q),prix=Math.min(hv?.p??1/0,pnj?.base??1/0);return {...x,prix,hv:hv&&hv.p<=(pnj?.base??1/0)?hv:null}})
-  .filter(x=>x.prix<1/0&&x.g>=20&&x.e.b>=(S.g.mi??1)&&(rang(x.a)<2||x.a.k==='x')).sort((a,b)=>(a.q.niv>niv)-(b.q.niv>niv)||a.prix/a.g-b.prix/b.g).slice(0,5);
+  .filter(x=>x.prix<1/0&&x.prix<=100*x.e.b&&x.g>=20&&x.e.b>=(S.g.mi??1)&&(rang(x.a)<2||x.a.k==='x')).sort((a,b)=>(a.q.niv>niv)-(b.q.niv>niv)||a.prix/a.g-b.prix/b.g).slice(0,5);
  $('apd').hidden=!A.length;$('apd').firstElementChild.textContent='À apprendre ensuite : '+(A[0]?L[A[0].q.i].n:'');
  el.innerHTML=A.length?`<div class="opa inf">${A.map(({q,e,a,g,n,prix,hv})=>`<button type="button" data-r="${key(q)}">${L[q.i].n}<small>Niveau ${q.niv}${q.niv>niv?', il te manque '+(q.niv-niv)+' points':''}. Patron : ${money(prix)} ${hv?`à l’hôtel des ventes (${hv.n} en vente)`:'chez un marchand : '+q.src.split('. ')[0].replace(/\.$/,'')}. Bénéfice ${money(e.b)} pièce, remboursé en ${ent(Math.ceil(prix/e.b))} fabrication${prix>e.b?'s':''}.${a.k==='x'?' Ventes pas encore mesurées.':a.k==='o'?' '+a.l[0]:''}</small></button>`).join('')}<p class="n">Aux prix du moment. Vérifie le prix du patron en jeu avant d’acheter.</p></div>`:''};
 // Recharge des transmutations : l'arcanite et la légionite partagent la même
