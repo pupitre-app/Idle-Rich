@@ -35,6 +35,7 @@ a.go{display:grid;place-items:center;text-decoration:none}.lien{overflow-wrap:an
 #cds{list-style:none;cursor:pointer;background:var(--btn);border-radius:14px;padding:14px 16px;min-height:52px;font-weight:800;display:flex;justify-content:space-between;align-items:center}#cds::-webkit-details-marker{display:none}#cds::after{content:'▾';font-size:20px}#cd[open] #cds::after{content:'▴'}#cd[open] #cds{margin-bottom:12px}#cd{margin:0 0 14px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.seg button{min-height:48px;border:3px solid transparent;border-radius:14px;background:var(--btn);font-weight:800;font-size:14px;line-height:1.15;padding:4px}.seg [aria-pressed=true]{border-color:var(--ink)}
 .lf{display:block;font-weight:700;margin-top:12px}.lf .txt,.lf select{width:100%}.tr3,.tr2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}.tr2{grid-template-columns:2fr 1fr}.bt{list-style:none;cursor:pointer;background:var(--btn);border-radius:14px;padding:14px 16px;min-height:52px;font-weight:800}.bt::-webkit-details-marker{display:none}#mdet{margin:14px 0}#mdet[open] .bt{margin-bottom:12px}#appr .opa{margin:10px 0 0}.lg{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px}.lg button{border:0;background:var(--btn);border-radius:12px;min-height:44px;font-size:22px}
+#lco{list-style:none;margin:8px 0 0;padding:0}#lco li{display:grid;grid-template-columns:minmax(0,1fr) 92px 52px;gap:4px 8px;align-items:center;padding:10px 0;border-top:2px solid var(--line)}#lco b{display:block}#lco .txt{text-align:center;padding:0 4px}#lco .ho{font-size:12px;font-weight:700;color:var(--soft);text-align:center}#lco .ck{width:52px;height:46px;display:grid;place-items:center}#lco input[type=checkbox]{width:30px;height:30px;accent-color:#1f9d6b}#lco .ac{grid-column:1/-1;font-weight:800}#lco .ac.rien{color:var(--good)}#lco .cal{border:0;background:var(--btn);border-radius:10px;min-height:44px;padding:0 12px;font-weight:700;margin-top:6px}
 .opa.inf{background:var(--btn);margin-top:0}.gg{float:right;color:var(--good);font-size:18px;margin-left:8px}#best small{clear:both}
 .chips button[aria-pressed=true]{border-color:var(--ink)}
 .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -89,9 +90,12 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <div class="card"><div class="tete"><span class="ic g" id="cic"></span><div><h2 style="margin:0" id="cnom"></h2><p class="n" id="cinf" style="margin:2px 0 0"></p></div></div>
 <div class="duo"><div id="d1"><p>Avec mon prix d’achat</p><p class="big" id="mien" aria-live="polite"></p></div><div id="d2"><p>En achetant aujourd’hui</p><p class="big" id="jour" aria-live="polite"></p></div></div>
 <div id="avis"></div><div id="choix"></div><p class="n" id="cmot"></p><div class="bar" id="cbar" style="height:20px;border-radius:10px;margin-top:12px"></div><p class="n" id="cbl"></p><p id="cma" style="margin-top:8px"></p></div>
+<div class="card" id="lis"><h3>Ma liste</h3><p class="n">Tape combien tu veux en faire, ou ce que tu as déjà : le reste se calcule.</p>
+<div class="f" style="margin-top:12px"><label for="ln">J’en fabrique<small id="lnh"></small></label><div class="s"><button type="button" data-ln="-1" aria-label="En faire moins">−</button><input id="ln" inputmode="numeric" autocomplete="off"><button type="button" data-ln="1" aria-label="En faire plus">+</button></div></div>
+<p id="lmo" class="n" aria-live="polite"></p><ul id="lco"></ul><div class="cx" id="lac" aria-live="polite"></div><p class="n" id="mini" style="margin-top:10px"></p>
+<button class="go" id="lfa" type="button">C’est fabriqué, vider mon sac</button><button class="go sec" id="vdu" type="button">J’en ai vendu</button></div>
 <div class="card"><h3>Le bénéfice jour après jour</h3><p id="bq" style="font-weight:700;margin-top:4px"></p><svg class="g" id="bg" height="170" role="img"></svg><p class="n" id="bl"></p><div id="seuil"></div><p class="n" id="bs"></p></div>
 <div class="card"><h3>Prix de vente et prix payés</h3><p class="n">En PA l’unité : 7,40 = 7 PA 40. Case vide : prix du site.</p><div id="prix"></div><button class="go sec" id="toutsite" type="button" hidden>Remettre tous les prix du site</button></div>
-<div class="card"><h3>Combien j’en fais ?</h3><div id="qte"></div><dl id="courses"></dl><p class="n" id="mini"></p><button class="go sec" id="vdu" type="button">J’en ai vendu</button></div>
 <div class="card" id="rech" hidden><h3>Recharge</h3><p id="rct" style="font-weight:700;margin-top:4px"></p><button class="go" id="rcb" type="button">Je viens de la faire</button></div>
 <p class="n" id="csrc"></p></div></section>
 
@@ -132,7 +136,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 35 du 26/12/2026</summary>
+<details><summary>Version 36 du 26/12/2026</summary>
+<p class="n"><b>Version 36.</b> Ma liste, dans Calcul : tape ce que tu as ou combien tu veux en faire, l’appli calcule ce qu’il reste à acheter. Une case « Tout » coche ce que tu as déjà.</p>
 <p class="n"><b>Version 35.</b> Toutes les recettes de tes personnages sont calculées. Nouveau : les recettes à apprendre ensuite, le carnet Ventes avec ton vrai bénéfice, la recharge des transmutations. Moment est allégé.</p>
 <p class="n"><b>Version 34.</b> Prévisions dans Moment : les 24 prochaines heures et la semaine type, en distinguant week-end, classe et vacances scolaires. Elles s’affinent à chaque relevé.</p>
 <p class="n"><b>Version 33.</b> Les prix sont maintenant enregistrés heure par heure, pour pouvoir dégager les meilleurs moments d’achat et de vente.</p>
@@ -244,7 +249,7 @@ const M=[
 ].map(([id,n,c,d,r,v])=>({id,n,c,d,v,r:(r||[]).map(([i,niv,y,c,j,src])=>({i:String(i),niv,y,c,j,src,m:id}))}));
 const R=M.flatMap(m=>m.r),key=q=>q.m+':'+q.i;
 const $=i=>document.getElementById(i),ok=v=>typeof v==='number'&&isFinite(v)&&v>=0;
-const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bud:'0',opa:'m',fait:0,r29:1,pe:[],jo:[],tr:{}});
+const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bud:'0',opa:'m',fait:0,r29:1,pe:[],jo:[],tr:{},an:{},ck:{}});
 let S=vide(),vue='top';
 const L={};for(const [i,[n,p,v,md,f]] of Object.entries(O))L[i]={n,p,v:v||0,md:md||0,f,t:f==='o'?T0:f==='n'?T2:T1};
 // Ce qu'un marchand paie pour l'objet (prix fixe). Les autres arrivent avec les scans.
@@ -269,7 +274,7 @@ const NW={cl:250332,fo:250349,es:250347,ex:250935,fr:250941,fd:250953,ef:246948,
 const nums=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,x])=>ok(x)));
 const propre=o=>{const b=vide();if(!o||typeof o!=='object')return b;for(const k of ['v','a','s','q','al','d'])b[k]=Object.fromEntries(Object.entries(nums(o[k])).map(([i,x])=>[neuf(i),x]));b.g={...b.g,...nums(o.g)};
  b.met=Object.fromEntries(Object.entries(nums(o.met)).filter(([k])=>M.some(m=>m.id===k)));b.nom=typeof o.nom==='string'?o.nom.slice(0,24):'';
- if(M.some(m=>m.id===o.m))b.m=o.m;if(R.some(q=>key(q)===neuf(o.r)))b.r=neuf(o.r);if('nbmv'.includes(o.tri)&&o.tri&&(o.r29||o.tri!=='b'))b.tri=o.tri;if(['0','20','100','1000'].includes(o.bud))b.bud=o.bud;b.fait=o.fait?1:0;if(['m','s','0'].includes(o.opa))b.opa=o.opa;if(Array.isArray(o.jo))b.jo=o.jo.filter(x=>x&&ok(x.t)&&(x.k==='v'?typeof x.r==='string'&&ok(x.n)&&ok(x.p)&&ok(x.c):x.k==='f'&&typeof x.l==='string'&&ok(x.x))).slice(-1000);b.tr=nums(o.tr);if(Array.isArray(o.pe))b.pe=o.pe.filter(x=>typeof x==='string').slice(0,20);return b};
+ if(M.some(m=>m.id===o.m))b.m=o.m;if(R.some(q=>key(q)===neuf(o.r)))b.r=neuf(o.r);if('nbmv'.includes(o.tri)&&o.tri&&(o.r29||o.tri!=='b'))b.tri=o.tri;if(['0','20','100','1000'].includes(o.bud))b.bud=o.bud;b.fait=o.fait?1:0;if(['m','s','0'].includes(o.opa))b.opa=o.opa;if(Array.isArray(o.jo))b.jo=o.jo.filter(x=>x&&ok(x.t)&&(x.k==='v'?typeof x.r==='string'&&ok(x.n)&&ok(x.p)&&ok(x.c):x.k==='f'&&typeof x.l==='string'&&ok(x.x))).slice(-1000);b.tr=nums(o.tr);b.ck=nums(o.ck);b.an=Object.fromEntries(Object.entries(o.an&&typeof o.an==='object'?o.an:{}).filter(([,x])=>typeof x==='string'));if(Array.isArray(o.pe))b.pe=o.pe.filter(x=>typeof x==='string').slice(0,20);return b};
 try{const n=JSON.parse(localStorage.getItem(K)),o=JSON.parse(localStorage.getItem('alchimie-v3'));
  if(n)S=propre(n);else if(o){const a=o.a?o.a:Object.fromEntries(Object.entries(o.p||{}).filter(([k])=>k!=='pl'&&k!=='vi'));
   for(const [k,x] of Object.entries(nums(a)))if(AN[k])S.a[AN[k]]=x;for(const [k,x] of Object.entries(nums(o.s)))if(AN[k])S.s[AN[k]]=x;
@@ -369,13 +374,30 @@ const calc=()=>{const q=cur(),m=met(q.m);$('cic').outerHTML=ico(m,1).replace('<s
  $('cinf').textContent=m.n+(q.niv?`, niveau ${q.niv}`:'')+(q.y>1?`, ${q.y} par fabrication`:'');
  rech(q);champs();$('csrc').textContent=q.src?'Où trouver la recette : '+q.src:'';res()};
 const champs=()=>{const q=cur();pose('prix',champ('v',q.i,'Vente','site : '+money(L[q.i].p)+' le '+quand(L[q.i].t),nb(L[q.i].p))+Object.entries(q.c).filter(([k])=>L[k].f!=='f').map(([k,n])=>{const c=cout(k,q.m);return champ('a',k,L[k].n,`${n} par fabrication, `+(c<plaf(k,L[k].p)-.005?`${money(c)} en le fabriquant`:PNJ[k]<L[k].p?`${money(PNJ[k])} chez un marchand, ${money(L[k].p)} au site`:`site : ${money(L[k].p)} le ${quand(L[k].t)}`),nb(c))}).join(''));$('toutsite').hidden=!Object.keys(q.c).some(k=>ok(S.a[k]))&&!ok(S.v[q.i]);
- pose('qte',champ('q',key(q),'Fabrications',q.y>1?q.y+' objets à chaque fois':'nombre d’objets',String(defq(q)))+Object.keys(q.c).filter(k=>L[k].f!=='f').map(k=>champ('s',k,L[k].n,'déjà en sac','0')).join(''));
+ 
  pose('seuil',champ('al',key(q),'Me prévenir à partir de','bénéfice en PA'+(q.y>1?', par fabrication':''),nb(Math.max(0,Math.round(marge(q)*100)/100))))};
+// Ma liste : ce qu'il faut, ce qui est dans le sac, ce qu'il reste à acheter
+const sac=k=>Math.floor(S.s[k]||0),coche=(q,k)=>!!S.ck[key(q)+':'+k];
+const parSac=(q,k)=>{const a=ALT[key(q)],n=q.c[k];if(a){const [o,x,c]=a,oi=String(o),src=Object.keys(c).find(z=>c[z]*x===q.c[z]&&z!=='3371');if(k===oi||k===src)return Math.floor((sac(oi)+Math.floor(sac(src)/c[src]))/x)}return n?Math.floor(sac(k)/n):0};
+const combien=q=>{const k=S.an[key(q)];if(k){const n=parSac(q,k);if(n>0)return n}return Math.max(1,Math.floor(S.q[key(q)]??defq(q)))};
+const plan=(q,N)=>{const A=[],a=ALT[key(q)],ligne=(k,f,plus)=>{const ok1=coche(q,k),m=ok1?0:Math.max(0,f-sac(k));A.push({k,f,m,c:m*Math.min(cout(k,q.m),plaf(k,L[k].p)),...plus});return m};
+ if(a){const [o,x,c]=a,oi=String(o),f=x*N,man=coche(q,oi)?0:Math.max(0,f-sac(oi)),src=Object.keys(c).find(z=>z!=='3371'),pos=coche(q,src)?man:Math.floor(sac(src)/c[src]),fait=altOk(q)?Math.min(man,pos):man,ach=man-fait;
+  for(const [z,n] of Object.entries(c).sort((a,b)=>(b[0]===src)-(a[0]===src)))ligne(z,n*fait,{});A.push({k:oi,f,m:ach,fait,c:ach*plaf(oi,L[oi].p)});for(const [k,n] of Object.entries(q.c))if(!(k in c))ligne(k,n*N,{})}
+ else for(const [k,n] of Object.entries(q.c))ligne(k,n*N,{});return A};
+let lkey='';
+const liste=()=>{const q=cur(),K1=key(q),N=combien(q),A=plan(q,N),an=S.an[K1],foc=document.activeElement;
+ if(lkey!==K1){lkey=K1;$('lco').innerHTML=A.map(a=>`<li data-c="${a.k}"><span><b>${L[a.k].n}</b><small class="n"></small></span><label><span class="ho" style="display:block">J’ai</span><input class="txt" data-sa="${a.k}" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="J’ai déjà : ${L[a.k].n}"></label><label><span class="ho" style="display:block">Tout</span><span class="ck"><input type="checkbox" data-ck="${a.k}" aria-label="J’ai tout ce qu’il faut : ${L[a.k].n}"></span></label><span class="ac"></span></li>`).join('')}
+ if(foc!==$('ln'))$('ln').value=N;$('lnh').textContent=q.y>1?q.y+' objets à chaque fois, soit '+ent(N*q.y):'potions, objets ou plats'.replace('potions, objets ou plats',q.m==='alch'?'nombre de potions':'nombre d’objets');
+ $('lmo').textContent=an&&parSac(q,an)>0?'Calé sur tes '+ent(sac(an))+' × '+L[an].n+'.':'';
+ for(const a of A){const li=$('lco').querySelector(`[data-c="${a.k}"]`);if(!li)continue;const [t,b]=li.querySelectorAll('input'),max=parSac(q,a.k);if(foc!==t)t.value=S.s[a.k]>0?sac(a.k):'';b.checked=coche(q,a.k);
+  li.querySelector('small').textContent=a.fait!==undefined?`il en faut ${ent(a.f)}${a.fait?', dont '+ent(a.fait)+' à fabriquer':''}`:a.f?'il en faut '+ent(a.f):'pas besoin';
+  const e=li.querySelector('.ac');e.className='ac'+(a.m?'':' rien');e.innerHTML=(a.m?`À acheter : ${ent(a.m)}, environ ${money(a.c)}`:a.fait?'Rien à acheter, tu les fabriques':'Rien à acheter')+(sac(a.k)>0&&max>0&&max!==N&&!coche(q,a.k)?`<br><button type="button" class="cal" data-an="${a.k}">En faire ${ent(max)} avec mes ${ent(sac(a.k))}</button>`:'')}
+ const T=A.filter(a=>a.m),som=T.reduce((t,a)=>t+a.c,0),e=eco(q);$('lac').className='cx'+(T.length?' att av':'');$('lac').innerHTML=`<h3>${T.length?'À acheter pour '+ent(N):'Tu as tout pour '+ent(N)}</h3>`+(T.length?`<dl>${T.map(a=>`<dt>${ent(a.m)} × ${L[a.k].n}</dt><dd>${money(a.c)}</dd>`).join('')}<dt><strong>Total</strong></dt><dd>${money(som)}</dd></dl>`:'')+`<p style="margin-top:8px">${e.ba<0?'Perte':'Bénéfice'} si tout se vend : <strong>${money(Math.abs(e.ba*N))}</strong></p>`};
 const res=()=>{const q=cur(),e=eco(q),y=q.y;for(const [i,d,x] of [['mien','d1',e.ba],['jour','d2',e.b]]){$(i).textContent=money(x/(y>=100?1:y));$(i).className='big'+(x<0?' moins':'');$(d).className=x<0?'neg':''}
  $('cmot').textContent=(y>=100?`Bénéfice pour ${y} objets`:'Bénéfice par objet')+', vente à '+money(e.vente)+(ok(S.v[q.i])?' (ton prix).':' (prix du site).')+(q.j?` Sur 7 jours, le site relève ${money(q.j[0])} en moyenne par fabrication.`:'');
  $('cbar').innerHTML=barre(e);$('cbl').textContent=`Ingrédients ${money(e.c)}, ${e.b<0?'perte':'bénéfice'} ${money(Math.abs(e.b))}, taxe ${money(e.mar?0:e.vente*y-e.net)}`+(y>1?' par fabrication.':'.');
  const mm=L[q.i].m,pl=mm/(1-S.g.tx/100);$('cma').className=e.mar?'':'n';$('cma').style.fontWeight=e.mar?700:400;$('cma').textContent=!ok(mm)?'Prix du marchand pas encore relevé.':e.mar?`Vends-le à un marchand : il paie ${money(mm)} l’unité, plus que l’hôtel des ventes après la taxe.`:`Un marchand paie ${money(mm)} l’unité. À l’hôtel des ventes, ne descends pas sous ${money(Math.ceil(pl*100-1e-6)/100)}.`;
- avisUI(q);choixUI(q);benef();const x=Math.floor(S.q[key(q)]??defq(q));let som=0;$('courses').innerHTML=Object.entries(mienP(q)?q.c:comp(q)).map(([k,n])=>{const f=Math.max(0,n*x-(L[k].f==='f'?0:S.s[k]||0)),c=f*cout(k,q.m);som+=c;return `<dt>${L[k].n}</dt><dd>${f.toLocaleString('fr-FR')}<small>${f?money(c):'rien à acheter'}</small></dd>`}).join('')+`<dt class="t">À dépenser</dt><dd class="t">${money(som)}</dd><dt>${e.ba<0?'Perte':'Bénéfice'} si tout se vend</dt><dd>${money(Math.abs(e.ba*x))}</dd>`;
+ avisUI(q);choixUI(q);benef();liste();
  $('mini').textContent='Avec tes prix d’achat, ne vends pas sous '+money(Math.ceil(e.a/y/(1-S.g.tx/100)*100-1e-6)/100)+' l’unité.'};
 let sel=null,pts=[];
 const mom=()=>{const seul=sel&&!sel.includes(':')&&met(S.m).v?.some(i=>String(i)===sel),q=cur(),A=seul?[[sel,1]]:[[q.i,1],...Object.keys(q.c).filter(k=>L[k].f!=='f').map(k=>[k,0])];if(!A.some(a=>a[0]===sel))sel=A[0][0];
@@ -487,6 +509,12 @@ $('fok').addEventListener('click',()=>{const l=$('fl').value.trim(),x=lire($('fx
 $('vl').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b){S.jo.splice(+b.dataset.vx,1);save();ven()}});
 $('vcp').addEventListener('click',async()=>{const t='Date;Type;Objet;Quantité;Prix PA;Coût PA;Bénéfice PA\n'+S.jo.map(x=>[quand(x.t),x.k==='v'?'vente':'dépense',x.k==='v'?x.o:x.l,x.n??'',x.k==='v'?nb(x.p):nb(x.x),x.k==='v'?nb(x.c):'',x.k==='v'?nb(benV(x)):nb(-x.x).replace('--','')].join(';')).join('\n');try{await navigator.clipboard.writeText(t);$('vcp').textContent='Carnet copié'}catch(e){$('vcp').textContent='La copie est bloquée ici'}});
 $('vdu').addEventListener('click',()=>{const r=S.r;if(!(S.m in S.met))S.met[S.m]=300;aller('ven');ven(r);$('vn').focus()});
+const nouvN=(q,n)=>{delete S.an[key(q)];S.q[key(q)]=Math.max(1,Math.min(9999,Math.floor(n)));save();res()};
+$('ln').addEventListener('input',()=>{const n=lire($('ln').value.trim());if(ok(n)&&n>=1)nouvN(cur(),n)});$('ln').addEventListener('blur',()=>liste());
+$('lis').addEventListener('click',e=>{const q=cur(),b=e.target.closest('[data-ln]'),a=e.target.closest('[data-an]');if(b){const n=combien(q),p=n>=20?5:1;nouvN(q,+b.dataset.ln>0?n+p:n-p)}else if(a){S.an[key(q)]=a.dataset.an;save();res()}});
+$('lco').addEventListener('input',e=>{const t=e.target,q=cur(),K1=key(q);if(t.dataset.sa){const k=t.dataset.sa,s=t.value.trim(),v=s?lire(s):0;t.classList.toggle('ko',!ok(v));if(!ok(v))return;if(v)S.s[k]=Math.floor(v);else delete S.s[k];
+  delete S.ck[K1+':'+k];if(!v&&S.an[K1]===k)delete S.an[K1];else if(v&&!S.an[K1]&&S.q[K1]===undefined)S.an[K1]=k}else if(t.dataset.ck){if(t.checked)S.ck[K1+':'+t.dataset.ck]=1;else delete S.ck[K1+':'+t.dataset.ck]}else return;save();res()});
+$('lfa').addEventListener('click',()=>{const q=cur(),K1=key(q),N=combien(q);for(const a of plan(q,N)){const u=a.fait!==undefined?a.f-a.fait:a.f,x=Math.max(0,sac(a.k)-u);if(x)S.s[a.k]=x;else delete S.s[a.k];delete S.ck[K1+':'+a.k]}delete S.an[K1];delete S.q[K1];save();res();$('lmo').textContent='Ton sac est à jour : '+ent(N)+' fabriqué'+(N>1?'s':'')+', les ingrédients utilisés sont retirés.'});
 $('rcb').addEventListener('click',()=>{const q=cur();S.tr[grp(q)]=Date.now();save();rech(q)});
 $('mdet').addEventListener('toggle',()=>{if($('mdet').open&&vue==='mom')mom()});
 const tout=()=>{entete();chips();opa();top();if(vue==='calc')calc();if(vue==='mom')mom();if(vue==='ven')ven();if(vue==='moi')moi();save()};
@@ -495,7 +523,7 @@ const bascule=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.d
 const maj=(b,k,v)=>{if(v===null)delete S[b][k];else S[b][k]=v;if(b==='a'||b==='v'){if(v===null)delete S.d[b+k];else S.d[b+k]=Date.now()}if(b==='g'&&v===null)S.g[k]={tx:5,mi:1}[k];if(b==='met'&&v===null)S.met[k]=300;save();if(vue==='calc'){champs();res()}top();opa()};
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.b){const s=t.value.trim(),v=lire(s),bon=!s||ok(v)&&!(t.dataset.b==='g'&&v>50);t.classList.toggle('ko',!bon);if(bon)maj(t.dataset.b,t.dataset.k,s?v:null)}else if(t.id==='nom'){S.nom=t.value;entete();save()}});
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){const {x:b,k}=x.dataset;maj(b,k,null);$(`i-${b}-${k}`).value='';$(`i-${b}-${k}`).classList.remove('ko');return}
- const p=e.target.closest('.s button');if(p){const {b,k,d}=p.dataset,i=$(`i-${b}-${k}`),v0=ok(S[b][k])?S[b][k]:lire(i.placeholder)||0,pas=b==='q'||b==='s'?(b==='s'?10:5):b==='met'?5:b==='g'?1:v0>=1000?100:v0>=100?10:v0>=2?.5:.05;const v=Math.max(0,Math.round((v0+d*pas)*100)/100);if(b==='g'&&v>50)return;i.value=nb(v);i.classList.remove('ko');maj(b,k,v);return}
+ const p=e.target.closest('.s button[data-d]');if(p){const {b,k,d}=p.dataset,i=$(`i-${b}-${k}`),v0=ok(S[b][k])?S[b][k]:lire(i.placeholder)||0,pas=b==='q'||b==='s'?(b==='s'?10:5):b==='met'?5:b==='g'?1:v0>=1000?100:v0>=100?10:v0>=2?.5:.05;const v=Math.max(0,Math.round((v0+d*pas)*100)/100);if(b==='g'&&v>50)return;i.value=nb(v);i.classList.remove('ko');maj(b,k,v);return}
  const c=e.target.closest('#chips [data-m]');if(c){S.m=c.dataset.m;toutes=plus=false;const x=$('chips').scrollLeft;tout();$('chips').scrollLeft=x;$('chips').querySelector(`[data-m="${S.m}"]`).focus({preventScroll:true});return}
  const r=e.target.closest('[data-r]');if(r){S.r=r.dataset.r;sel=null;aller('calc');return}
  const o=e.target.closest('[data-o]');if(o){const i=o.dataset.o,q=met(o.dataset.p).r.find(q=>q.i===i||i in q.c);S.m=o.dataset.p;if(q)S.r=key(q);sel=i;aller('mom');return}
