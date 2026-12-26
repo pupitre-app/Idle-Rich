@@ -143,7 +143,7 @@ def traiter(prix, etat, annonces, quand, base=None, connues=()):
     return par
 
 
-def publier(prix, etat, base, connues, quand):
+def publier(prix, etat, base, connues, quand, complet=False):
     """catalogue.json : les recettes calculables en ce moment, rentables ou connues d'un personnage."""
     lim = (quand - dt.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
     L, hier = etat.get('l', {}), (quand - dt.timedelta(days=1)).strftime('%Y-%m-%d')
@@ -154,14 +154,16 @@ def publier(prix, etat, base, connues, quand):
 
     def cout(i):
         return min((x for x in (cours(i), base['m'].get(i)) if x), default=None)
-    R, utiles = {}, set()
+    R, utiles, X = {}, set(), []
     for m, o, y, c, _ in base['r']:
         i, v = str(o), cours(str(o))
         P = [cout(x) for x in c]
         if not v or None in P:
+            if complet:  # pas calculable : objet jamais en vente, ou composant introuvable
+                X.append([m, base['n'].get(i) or '', [base['n'].get(x) or 'composant inconnu' for x, p in zip(c, P) if p is None]])
             continue
         b = v * .95 * y - sum(p * n for p, n in zip(P, c.values()))
-        if o not in connues and b < 1:
+        if not complet and o not in connues and b < 1:
             continue
         pat = [[p[0], p[1], p[2], cours(str(p[0])), L.get(str(p[0]), {}).get('s', 0) if cours(str(p[0])) else 0] for p in base['p'].get(i, [])]
         R.setdefault(m, []).append([o, y, c, pat])
@@ -173,7 +175,7 @@ def publier(prix, etat, base, connues, quand):
             J = [d['j'][k] for k in sorted(d.get('j', {}))]
             O[i] = [d['p'], d.get('v'), d.get('s', 0), d.get('j', {}).get(hier), round(statistics.median(J), 4) if len(J) >= 14 else None, d['t']]
     return {'t': quand.strftime('%Y-%m-%dT%H:%M:%SZ'), 'r': R, 'o': O, 'm': {i: v for i, v in base['m'].items() if i in utiles},
-            'n': {i: base['n'][i] for i in utiles if i in base['n']}, 'nb': len(base['r'])}
+            'n': {i: base['n'][i] for i in utiles if i in base['n']}, 'nb': len(base['r']), 'x': X}
 
 
 def prevoir(dossier, prix, etat, quand):
@@ -182,6 +184,19 @@ def prevoir(dossier, prix, etat, quand):
         json.dump(prev, open(os.path.join(dossier, 'previsions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     except Exception as e:  # une panne des prévisions ne doit jamais bloquer les prix
         print('::warning::Prévisions non calculées :', type(e).__name__, e)
+
+
+def cataloguer(dossier, prix, etat, base, connues, quand):
+    if base:
+        try:
+            cat = publier(prix, etat, base, connues, quand)
+            json.dump(cat, open(os.path.join(dossier, 'catalogue.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            tout = publier(prix, etat, base, connues, quand, True)
+            json.dump(tout, open(os.path.join(dossier, 'catalogue-complet.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            print('Catalogue complet :', sum(map(len, tout['r'].values())), 'calculables,', len(tout['x']), 'sans prix')
+            print('Catalogue publié :', {m: len(x) for m, x in cat['r'].items()})
+        except Exception as e:
+            print('::warning::Catalogue non publié :', type(e).__name__, e)
 
 
 def enregistrer(dossier, prix, etat):
@@ -205,8 +220,9 @@ def main():
     date = tete.get('Last-Modified')
     quand = email.utils.parsedate_to_datetime(date).astimezone(UTC) if date else dt.datetime.now(UTC).replace(microsecond=0)
     if etat.get('t') and quand <= dt.datetime.fromisoformat(etat['t']):
-        if not os.path.exists(os.path.join(dossier, 'previsions.json')):
+        if not all(os.path.exists(os.path.join(dossier, x)) for x in ('previsions.json', 'catalogue-complet.json')):
             prevoir(dossier, prix, etat, dt.datetime.fromisoformat(etat['t']))
+            cataloguer(dossier, prix, etat, base, connues, dt.datetime.fromisoformat(etat['t']))
             enregistrer(dossier, prix, etat)
         return print('Pas de nouveau relevé chez Blizzard depuis', etat['t'])
     autres, _ = lire(BASE, tok)
@@ -219,13 +235,7 @@ def main():
     par = traiter(prix, etat, A, quand, base, connues)
     os.makedirs(dossier, exist_ok=True)
     prevoir(dossier, prix, etat, quand)
-    if base:
-        try:
-            cat = publier(prix, etat, base, connues, quand)
-            json.dump(cat, open(os.path.join(dossier, 'catalogue.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-            print('Catalogue publié :', {m: len(x) for m, x in cat['r'].items()})
-        except Exception as e:
-            print('::warning::Catalogue non publié :', type(e).__name__, e)
+    cataloguer(dossier, prix, etat, base, connues, quand)
     enregistrer(dossier, prix, etat)
     print(f"Maison : {autres.get('name')}. Relevé de {quand:%d/%m %H:%M} UTC. {len(A)} annonces, {len(par)} objets trouvés sur {len(prix['o'])}.")
     print('Absents :', ', '.join(o for o in prix['o'] if o not in par) or 'aucun')
