@@ -161,7 +161,8 @@ def publier(prix, etat, base, connues, quand, complet=False):
         P = [cout(x) for x in c]
         if not v or None in P:
             if complet:  # pas calculable : objet jamais en vente, ou composant introuvable
-                X.append([m, base['n'].get(i) or '', [base['n'].get(x) or 'composant inconnu' for x, p in zip(c, P) if p is None]])
+                X.append([m, base['n'].get(i) or '', [base['n'].get(x) or 'composant inconnu' for x, p in zip(c, P) if p is None],
+                          i, [x for x, p in zip(c, P) if p is None]])
             continue
         b = v * .95 * y - sum(p * n for p, n in zip(P, c.values()))
         if not complet and o not in connues and b < 1:

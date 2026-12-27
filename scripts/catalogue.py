@@ -14,8 +14,8 @@ MARCHAND = [3371, 3372, 8925, 18256, 2320, 2321, 4291, 8343, 14341, 2604, 6260, 
             11291, 2594, 2595, 2593, 2596, 4536, 30817, 10647, 10648, 17020, 6530, 38682]
 
 
-def lire(chemin, tok):
-    url = API + chemin + ('&' if '?' in chemin else '?') + 'namespace=static-forever-eu&locale=fr_FR'
+def lire(chemin, tok, langue='fr_FR'):
+    url = API + chemin + ('&' if '?' in chemin else '?') + 'namespace=static-forever-eu&locale=' + langue
     for essai in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={'Authorization': 'Bearer ' + tok}), timeout=60) as r:
