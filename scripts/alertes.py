@@ -2,6 +2,7 @@
 
 Usage : python alertes.py <dossier des données>. Un message au plus par relevé.
 """
+import offres
 import datetime as dt, json, os, statistics, sys, urllib.request
 from zoneinfo import ZoneInfo
 
@@ -11,7 +12,7 @@ def po(x):
     return (f'{x // 100} PO ' if x >= 100 else '') + (f'{x % 100} PA' if x % 100 or x < 100 else '')
 
 
-def affaires(cat, prix, perso, regles):
+def affaires(cat, prix, perso, regles, off=None):
     """Recettes connues du personnage, rentables, qui se vendent, sans hausse suspecte. [(gain du lot, texte, clé)]"""
     sortie = []
     def fiche(i):
@@ -30,17 +31,15 @@ def affaires(cat, prix, perso, regles):
             p, v, stock, hier = fiche(str(o))
             if not p or not v or v < 100 or (hier and p > 1.25 * hier):
                 continue
-            C = [min((z for z in (fiche(i)[0], cat['m'].get(i)) if z), default=None) for i in c]
-            if None in C:
+            p = off.get(str(o), {}).get('v', p)
+            x3 = offres.gain_lot(m, y, c, p, v, off, cat['m'])
+            if not x3:
                 continue
-            cout = sum(a * n for a, n in zip(C, c.values()))
-            b = p * .95 * y - cout
-            n = max(1, min(20, int(.05 * v / y)))
-            if m == 'alch' and set(c) & {'12363', '248819'}:  # arcanite et légionite : une par 47 h
-                n = 1
-            if b >= regles['gain_unite'] and b * n >= regles['gain_lot']:
+            n, mise, gain = x3
+            b = gain / n
+            if b >= regles['gain_unite'] and gain >= regles['gain_lot']:
                 bas = ' Stock presque vide.' if stock < .07 * v else ''
-                sortie.append((b * n, f"**{cat['n'].get(str(o), o)}** : lot de {n}, mise {po(n * cout)}, gain {po(n * b)}.{bas}", f"{perso['s']}:{o}"))
+                sortie.append((gain, f"**{cat['n'].get(str(o), o)}** : lot de {n}, mise {po(mise)}, gain {po(gain)}.{bas}", f"{perso['s']}:{o}"))
     return sorted(sortie, reverse=True)
 
 
@@ -51,7 +50,7 @@ def envoyer(url, texte):
         return r.status
 
 
-def messages(cat, prix, persos, regles, memo, mnt):
+def messages(cat, prix, persos, regles, memo, mnt, off=None):
     """Au plus un message par passage : le résumé du jour à l'heure choisie, sinon les nouvelles bonnes affaires."""
     p = mnt.astimezone(ZoneInfo('Europe/Paris'))
     a, b = regles['silence']
@@ -62,7 +61,7 @@ def messages(cat, prix, persos, regles, memo, mnt):
     for x in persos:
         if x['s'] not in regles['persos'] or not x.get('met'):
             continue
-        A = affaires(cat, prix, x, regles)
+        A = affaires(cat, prix, x, regles, off or {})
         if not resume:
             A = [z for z in A if mnt.timestamp() - vus.get(z[2], 0) > regles['repos_heures'] * 3600]
         A = A[:3]
@@ -95,7 +94,7 @@ def main():
         return print('Prix trop anciens : aucune alerte.')
     if memo.get('photo') == cat['t']:
         return print('Déjà traité.')
-    M = messages(cat, lire('prix.json'), lire('persos.json', []), regles, memo, mnt)
+    M = messages(cat, lire('prix.json'), lire('persos.json', []), regles, memo, mnt, lire('offres.json', {}).get('o'))
     if bienvenue:
         M.insert(0, '✅ **Idle Rich est branché.** Les bonnes affaires à fabriquer arriveront ici.')
     for m in M:

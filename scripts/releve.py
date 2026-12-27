@@ -4,6 +4,7 @@ Lit la clé dans BLIZZARD_CLIENT_ID et BLIZZARD_CLIENT_SECRET, met à jour prix.
 et etat.json.gz (annonces du relevé précédent, pour estimer les ventes). Prix en pièces d'argent.
 Usage : python releve.py <dossier des données> <fichier de départ>
 """
+import offres
 import previsions
 import base64, datetime as dt, email.utils, gzip, json, os, statistics, sys, time, urllib.error, urllib.request
 
@@ -236,6 +237,14 @@ def main():
     os.makedirs(dossier, exist_ok=True)
     prevoir(dossier, prix, etat, quand)
     cataloguer(dossier, prix, etat, base, connues, quand)
+    try:
+        off = offres.publier(par, base, prix, quand)
+        json.dump(off, open(os.path.join(dossier, 'offres.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+        suivi = offres.suivre(lire_json('suivi.json', {}), lire_json('catalogue.json', {'r': {}, 'o': {}, 'm': {}}), prix, off, quand)
+        json.dump(suivi, open(os.path.join(dossier, 'suivi.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+        print('Offres :', len(off['o']), 'objets. Conseils suivis :', len(suivi['c']))
+    except Exception as e:
+        print('::warning::Offres non publiées :', type(e).__name__, e)
     enregistrer(dossier, prix, etat)
     print(f"Maison : {autres.get('name')}. Relevé de {quand:%d/%m %H:%M} UTC. {len(A)} annonces, {len(par)} objets trouvés sur {len(prix['o'])}.")
     print('Absents :', ', '.join(o for o in prix['o'] if o not in par) or 'aucun')
