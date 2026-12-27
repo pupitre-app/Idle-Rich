@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* Anglais : en.html recharge cette page en remplaçant les textes par ceux de en.json */
+try{if(!window.EN&&localStorage.getItem('idle-langue')==='en'&&!sessionStorage.getItem('sans-en')&&/github\.io$/.test(location.hostname))location.replace('en.html'+location.search+location.hash)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Idle Rich</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><meta name="theme-color" content="#8a6410">
@@ -133,10 +135,11 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <label style="display:block;font-weight:700;margin-top:12px">Alertes OPA, stock presque vide<select id="opt"><option value="m">Sur tous mes métiers</option><option value="s">Sur mes recettes suivies</option><option value="0">Aucune</option></select></label></div>
 <h2>Mes métiers</h2><p class="n" style="margin:0 0 10px">Autant que tu veux : coche ceux de tous tes personnages.</p><div class="met" id="met"></div><div class="card" id="niv"></div>
 <h2>Prix de l’hôtel des ventes</h2><div class="card"><p id="etat"></p><button class="go" id="scan" type="button" hidden>Scanner tous les métiers</button><button class="go sec" id="scan1" type="button" hidden></button><p class="n" id="scn"></p></div>
-<h2>Réglages</h2><div class="card" id="reg"></div>
+<h2>Réglages</h2><div class="card" data-lgs hidden><h3>Langue</h3><div class="seg" role="group" aria-label="Langue" style="grid-template-columns:1fr 1fr"><button type="button" data-lg="fr">Français</button><button type="button" data-lg="en">English</button></div></div><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 45 du 27/12/2026</summary>
+<details><summary>Version 46 du 27/12/2026</summary>
+<p class="n"><b>Version 46.</b> Français ou anglais, au choix dans Moi, Réglages. Les noms des objets suivent la langue.</p>
 <p class="n"><b>Version 45.</b> Temps de fabrication connu pour plus de 1 100 recettes, tous métiers. Les autres potions et élixirs propres à Forever sont supposées à 3 s : corrige si besoin.</p>
 <p class="n"><b>Version 44.</b> Temps de fabrication dans Ma liste, huile et potions comprises, selon la quantité.</p>
 <p class="n"><b>Version 43.</b> Gain possible par jour, affiché dans Calcul et disponible comme classement.</p>
@@ -187,7 +190,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <button type="button" data-v="ven"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Ventes</button>
 <button type="button" data-v="moi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Moi</button></div></nav>
 
-<div id="hello" hidden role="dialog" aria-modal="true" aria-labelledby="ht"><div class="w"><p class="mq">Idle Rich, les métiers de WoW Forever</p><h1 id="ht">Qui es-tu ?</h1><p>Choisis un pseudo et tes métiers, autant que tu veux, tous personnages confondus. Pas de mot de passe : tout reste sur ton téléphone.</p>
+<div id="hello" hidden role="dialog" aria-modal="true" aria-labelledby="ht"><div class="w"><p class="mq">Idle Rich, les métiers de WoW Forever</p><div class="" data-lgs hidden><h3>Langue</h3><div class="seg" role="group" aria-label="Langue" style="grid-template-columns:1fr 1fr"><button type="button" data-lg="fr">Français</button><button type="button" data-lg="en">English</button></div></div><h1 id="ht">Qui es-tu ?</h1><p>Choisis un pseudo et tes métiers, autant que tu veux, tous personnages confondus. Pas de mot de passe : tout reste sur ton téléphone.</p>
 <div id="hper" class="card" hidden style="margin:14px 0"><h3>Ton personnage est ici ?</h3><p class="n">Touche-le : ses métiers et ses recettes se remplissent seuls.</p><div id="hlis"></div></div><label>Pseudo<input class="txt" id="hnom" maxlength="24" autocomplete="off"></label><p style="font-weight:800">Tes métiers</p><div class="met" id="hmet"></div><button class="go" id="hok" type="button">C’est parti</button></div></div>
 
 <script>
@@ -260,7 +263,8 @@ const R=M.flatMap(m=>m.r),key=q=>q.m+':'+q.i;
 const $=i=>document.getElementById(i),ok=v=>typeof v==='number'&&isFinite(v)&&v>=0;
 const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bu:0,opa:'m',fait:0,r29:1,pe:[],jo:[],tr:{},an:{},ck:{},lc:{},tf:{}});
 let S=vide(),vue='top';
-const L={};for(const [i,[n,p,v,md,f]] of Object.entries(O))L[i]={n,p,v:v||0,md:md||0,f,t:f==='o'?T0:f==='n'?T2:T1};
+const nomL=(i,n)=>window.NOMS_EN?.[i]||n;
+const L={};for(const [i,[n,p,v,md,f]] of Object.entries(O))L[i]={n:nomL(i,n),p,v:v||0,md:md||0,f,t:f==='o'?T0:f==='n'?T2:T1};
 // Ce qu'un marchand paie pour l'objet (prix fixe). Les autres arrivent avec les scans.
 for(const [i,m] of Object.entries({5634:.75,1251:.1,15997:.1,14530:10,3860:4,3356:.3,5633:1.5,2319:.5,14048:20}))if(L[i])L[i].m=m;
 // Dernier relevé complet, pour ceux qui ouvrent l'appli sans compte : prix, vendus par jour, médiane, marchand, heure UTC du 24/12
@@ -347,13 +351,13 @@ const sait=q=>{const p=lui().filter(p=>p.met[q.m]?.r?.length);return p.length?p.
 let CAT=null,TOUT=null,tcours=0;const PAT={},ESS=['7076','7078','7080','7082','12803','12808'];
 const integre=x=>{if(!x||!x.r||!x.o||!x.n)return;if(!x.x||!x.x.length)CAT=x;const net=s=>String(s).replace(/[<>&"]/g,'').replace(/\u00a0/g,' '),t=Date.parse(x.t)||Date.now();
  for(const [i,v] of Object.entries(x.m||{}))if(ok(v)&&v>0)PNJ[i]=v;
- for(const [i,n] of Object.entries(x.n)){if(!L[i])L[i]={n:net(n),p:PNJ[i]||0,v:0,md:0,f:PNJ[i]?'f':'c',t:0};else if(!['6358','6370'].includes(i))L[i].n=net(n)}
+ for(const [i,n] of Object.entries(x.n)){if(!L[i])L[i]={n:nomL(i,net(n)),p:PNJ[i]||0,v:0,md:0,f:PNJ[i]?'f':'c',t:0};else if(!['6358','6370'].includes(i))L[i].n=nomL(i,net(n))}
  for(const [i,a] of Object.entries(x.o)){const l=L[i];if(!l||!Array.isArray(a)||!(a[0]>0))continue;if(l.f==='f')l.f='c';l.p=a[0];l.t=Date.parse(a[5])||t;l.v=ok(a[1])?a[1]:0;l.vk=ok(a[1]);l.md=ok(a[4])?a[4]:0;
   const k=new Date(l.t).toISOString();H[i]={...H[i],s:{[k.slice(0,13)]:ok(a[2])?a[2]:0},j:ok(a[3])?{[new Date(l.t-864e5).toISOString().slice(0,10)]:a[3]}:{},u:[],w:[],md:l.md}}
  for(const [id,A] of Object.entries(x.r)){const m=met(id);if(!m)continue;for(const [o,y,c,pat] of A){const i=String(o),P=(Array.isArray(pat)?pat:[]).map(p=>({niv:p[1],base:p[2],p:p[3],n:p[4]}));PAT[id+':'+i]=P;
   if(R.some(q=>q.m===id&&q.i===i)||!L[i]||Object.keys(c).some(k=>!L[k]))continue;
   const q={i,niv:Math.min(...P.map(p=>p.niv).filter(ok),1/0),y,c,m:id,add:1};if(q.niv===1/0)q.niv=0;if(id==='alch'&&ESS.includes(i))q.src='Recharge de 23 h.';if(x.x?.length)q.ex=1;m.r.push(q);R.push(q)}}
- if(x.x?.length)TOUT=x};
+ if(x.x?.length)TOUT={...x,x:x.x.map(z=>z[3]?[z[0],nomL(z[3],z[1]),z[2].map((n,k)=>nomL(z[4]?.[k],n))]:z)}};
 const persUI=()=>{$('pers').hidden=!PERS.length;$('lper').innerHTML=PERS.map(p=>{const on=S.pe.includes(p.s);return `<button class="go${on?'':' sec'}" type="button" data-pe="${esc(p.s)}" aria-pressed="${on}" style="margin-top:8px">${on?'✓ ':''}${esc(p.nom)}${p.met?`, ${esc(p.classe.toLowerCase())} ${+p.niv}`:' : introuvable'}</button>`}).join('');
  $('tper').textContent=lui().map(p=>p.nom+' : '+Object.entries(p.met).filter(([k])=>met(k)).map(([k,v])=>met(k).n.toLowerCase()+' '+v.n).join(', ')+'. Vu en jeu le '+quand(p.vu)+'.').join(' ')||'Il n’est pas dans la liste ? Demande à celui qui t’a envoyé le lien de l’ajouter.'};
 // Choix du personnage à l'accueil, ou par un lien personnel : ?perso=prenom-nom
@@ -546,19 +550,20 @@ const moi=()=>{persUI();journal();if(document.activeElement!==$('nom'))$('nom').
 const entete=()=>{$('titre').textContent={top:'À fabriquer',calc:'Mon calcul',mom:'Le bon moment',ven:'Mes ventes',moi:'Moi'}[vue];$('qui').textContent=S.nom?'Salut '+S.nom+' !':'PvP Europe, Alliance'};
 // Carnet : ventes réelles et dépenses, gardées sur le téléphone
 const coutU=q=>S.lc[key(q)]??eco(q).c/q.y,netV=x=>x.n*x.p*(1-(ok(x.tx)?x.tx:5)/100),benV=x=>netV(x)-x.n*x.c;
+const nomV=x=>L[x.r.split(':')[1]]?.n||x.o;
 const vprix=()=>{const q=R.find(q=>key(q)===$('vr').value);if(!q)return;$('vp').value=nb(S.v[q.i]??pv(q.i));$('vc').value=nb(coutU(q))};
 const ven=r=>{const Q=M.filter(m=>m.id in S.met&&m.r.length),el=$('vr'),av=r||el.value||S.r;el.innerHTML=Q.map(m=>{const A=m.r.filter(q=>sait(q)||key(q)===av).sort((a,b)=>L[a.i].n.localeCompare(L[b.i].n));return A.length?`<optgroup label="${m.n}">${A.map(q=>`<option value="${key(q)}">${L[q.i].n}</option>`).join('')}</optgroup>`:''}).join('');
  if([...el.options].some(o=>o.value===av))el.value=av;if(r||!$('vp').value)vprix();
  const J=S.jo,bil=A=>{const v=A.filter(x=>x.k==='v'),f=A.filter(x=>x.k==='f').reduce((t,x)=>t+x.x,0),b=v.reduce((t,x)=>t+benV(x),0);return {n:v.reduce((t,x)=>t+x.n,0),e:v.reduce((t,x)=>t+netV(x),0),b,f,r:b-f}},T=bil(J),W=bil(J.filter(x=>Date.now()-x.t<7*864e5)),P={};
- for(const x of J)if(x.k==='v'){const p=P[x.r]??={n:0,b:0,a:0,na:0,l:x.o};p.n+=x.n;p.b+=benV(x);if(typeof x.a==='number'){p.a+=x.a*x.n;p.na+=x.n}}
+ for(const x of J)if(x.k==='v'){const p=P[x.r]??={n:0,b:0,a:0,na:0,l:nomV(x)};p.n+=x.n;p.b+=benV(x);if(typeof x.a==='number'){p.a+=x.a*x.n;p.na+=x.n}}
  $('vbil').innerHTML=!J.length?'<h3>Mon vrai bénéfice</h3><p class="n">Note tes ventes ici : tu verras ce que tu gagnes vraiment, et si l’appli voit juste.</p>':`<h3>Mon vrai bénéfice</h3><div class="duo"><div class="${W.r<0?'neg':''}"><p>7 derniers jours</p><p class="big${W.r<0?' moins':''}">${money(W.r)}</p></div><div class="${T.r<0?'neg':''}"><p>Depuis le début</p><p class="big${T.r<0?' moins':''}">${money(T.r)}</p></div></div><dl><dt>Encaissé, taxe déduite</dt><dd>${money(T.e)}</dd><dt>Bénéfice sur ${ent(T.n)} objet${T.n>1?'s':''}</dt><dd>${money(T.b)}</dd><dt>Dépenses à part</dt><dd>${money(T.f)}</dd></dl>`+Object.values(P).sort((a,b)=>b.b-a.b).slice(0,8).map(p=>`<p class="n"><strong>${esc(p.l)}</strong> : ${ent(p.n)} vendu${p.n>1?'s':''}, ${money(p.b/p.n)} pièce${p.na?', l’appli annonçait '+money(p.a/p.na):''}.</p>`).join('');
- $('vl').innerHTML=J.map((x,k)=>[x,k]).slice(-30).reverse().map(([x,k])=>`<li class="lg"><span><strong>${esc(x.k==='v'?x.n+' × '+x.o:x.l)}</strong><br><span class="n">${quand(x.t)}, ${x.k==='v'?'vendu '+money(x.p)+' pièce, bénéfice '+money(benV(x)):'dépensé '+money(x.x)}</span></span><button type="button" data-vx="${k}" aria-label="Supprimer cette ligne">×</button></li>`).join('')||'<li class="n">Rien pour l’instant.</li>';$('vcp').hidden=!J.length};
+ $('vl').innerHTML=J.map((x,k)=>[x,k]).slice(-30).reverse().map(([x,k])=>`<li class="lg"><span><strong>${esc(x.k==='v'?x.n+' × '+nomV(x):x.l)}</strong><br><span class="n">${quand(x.t)}, ${x.k==='v'?'vendu '+money(x.p)+' pièce, bénéfice '+money(benV(x)):'dépensé '+money(x.x)}</span></span><button type="button" data-vx="${k}" aria-label="Supprimer cette ligne">×</button></li>`).join('')||'<li class="n">Rien pour l’instant.</li>';$('vcp').hidden=!J.length};
 $('vr').addEventListener('change',vprix);
 $('vok').addEventListener('click',()=>{const q=R.find(q=>key(q)===$('vr').value),n=lire($('vn').value.trim()),p=lire($('vp').value.trim()),c=lire($('vc').value.trim());if(!q||!ok(n)||n<1||!ok(p)||!ok(c)){$('vm').textContent='Il manque la quantité, le prix ou le coût.';return}
  const x={t:Date.now(),k:'v',r:key(q),o:L[q.i].n,n:Math.round(n),p,c,tx:S.g.tx,a:Math.round(eco(q,1).b/q.y*1e4)/1e4};S.jo.push(x);save();$('vn').value='';ven();$('vm').textContent='Noté : bénéfice '+money(benV(x))+'.'});
 $('fok').addEventListener('click',()=>{const l=$('fl').value.trim(),x=lire($('fx').value.trim());if(!l||!ok(x)||!x){$('fm').textContent='Il manque le nom ou le montant.';return}S.jo.push({t:Date.now(),k:'f',l:l.slice(0,40),x});save();$('fl').value=$('fx').value='';ven();$('fm').textContent='Noté.'});
 $('vl').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b){S.jo.splice(+b.dataset.vx,1);save();ven()}});
-$('vcp').addEventListener('click',async()=>{const t='Date;Type;Objet;Quantité;Prix PA;Coût PA;Bénéfice PA\n'+S.jo.map(x=>[quand(x.t),x.k==='v'?'vente':'dépense',x.k==='v'?x.o:x.l,x.n??'',x.k==='v'?nb(x.p):nb(x.x),x.k==='v'?nb(x.c):'',x.k==='v'?nb(benV(x)):nb(-x.x).replace('--','')].join(';')).join('\n');try{await navigator.clipboard.writeText(t);$('vcp').textContent='Carnet copié'}catch(e){$('vcp').textContent='La copie est bloquée ici'}});
+$('vcp').addEventListener('click',async()=>{const t='Date;Type;Objet;Quantité;Prix PA;Coût PA;Bénéfice PA\n'+S.jo.map(x=>[quand(x.t),x.k==='v'?'vente':'dépense',x.k==='v'?nomV(x):x.l,x.n??'',x.k==='v'?nb(x.p):nb(x.x),x.k==='v'?nb(x.c):'',x.k==='v'?nb(benV(x)):nb(-x.x).replace('--','')].join(';')).join('\n');try{await navigator.clipboard.writeText(t);$('vcp').textContent='Carnet copié'}catch(e){$('vcp').textContent='La copie est bloquée ici'}});
 $('vdu').addEventListener('click',()=>{const r=S.r,m=cur().m;if(!(m in S.met))S.met[m]=300;aller('ven');ven(r);$('vn').focus()});
 const nouvN=(q,n)=>{delete S.an[key(q)];S.q[key(q)]=Math.max(1,Math.min(9999,Math.floor(n)));save();res()};
 $('ln').addEventListener('input',()=>{const n=lire($('ln').value.trim());if(ok(n)&&n>=1)nouvN(cur(),n)});$('ln').addEventListener('blur',()=>liste());
@@ -635,6 +640,9 @@ else (async()=>{const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>
  if(db)db.doc('prix/objets').onSnapshot(s=>{recu(s.exists?s.data():null);if(!s.metadata?.fromCache)pret(1)},()=>pret(0));
  setTimeout(()=>pret(0),12000);const [u,a]=await Promise.all([use('user'),use('mcp')]);api=a;try{chef=u?await u.isOwner():null}catch(e){chef=null}
  if(vue==='moi')scanUI();const okdb=db&&await lu;if(!vu&&okdb&&api&&chef&&S.fait){vu=1;const q=cur();if(Date.now()-L[q.i].t>36e5&&!(demande&&Date.now()-demande<DU))lance(1)}})();
+// Langue : gardée à part des réglages, pour choisir la page à l'ouverture
+if(SITE)document.querySelectorAll('[data-lgs]').forEach(b=>{b.hidden=false;b.querySelectorAll('[data-lg]').forEach(x=>{x.setAttribute('aria-pressed',(x.dataset.lg==='en')===!!window.EN);
+ x.addEventListener('click',()=>{const v=x.dataset.lg;if((v==='en')===!!window.EN)return;save();try{localStorage.setItem('idle-langue',v);sessionStorage.removeItem('sans-en')}catch(e){}location.href=v==='en'?'en.html':'./'})})});
 aller('top');if(!S.fait)accueil();
 }
 </script>

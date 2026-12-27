@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Idle Rich</title>
+<style>:root{color-scheme:light dark}body{margin:0;display:grid;place-items:center;min-height:100vh;background:light-dark(#fff8e1,#1c1a2b);color:light-dark(#2a2140,#fbf6e6);font:700 18px system-ui,sans-serif}</style>
+</head>
+<body><p>Loading…</p>
+<script>
+// Appli en anglais : index.html, dont chaque texte est remplacé d'après en.json ([[français, anglais], ...]). Rien d'autre à maintenir.
+(async()=>{
+ try{
+  const lit=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r});
+  const garde=()=>{try{return JSON.parse(localStorage.getItem('idle-noms-en'))||{}}catch(e){return {}}};
+  const noms=()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+   return fetch('https://raw.githubusercontent.com/pupitre-app/idle-rich/donnees/noms-en.json',{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()})
+    .then(n=>{for(const i in n)n[i]=String(n[i]).replace(/[<>&"]/g,'');try{localStorage.setItem('idle-noms-en',JSON.stringify(n))}catch(e){}return n}).catch(garde).finally(()=>clearTimeout(t))};
+  const [page,paires,n]=await Promise.all([lit('index.html').then(r=>r.text()),lit('en.json').then(r=>r.json()),noms()]);
+  const T=new Map(paires),re=new RegExp([...T.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+  // les anciennes notes de version non traduites sont retirées
+  const html=page.replace(re,s=>T.get(s)).replace(/<p class="n"><b>Versions? [^<]*\.<\/b>.*?<\/p>\n?/g,'');
+  window.EN=1;window.NOMS_EN=n;
+  document.open();document.write(html);document.close();
+ }catch(e){try{sessionStorage.setItem('sans-en','1')}catch(x){}location.replace('./'+location.search)}
+})();
+</script>
+</body>
+</html>
