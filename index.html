@@ -25,7 +25,7 @@ a.go{display:grid;place-items:center;text-decoration:none}.lien{overflow-wrap:an
 .opa{background:var(--badbg);border-radius:20px;padding:14px 16px;margin-top:14px}.jl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin-top:8px}.jl button{border:0;border-radius:14px;background:var(--btn);min-height:52px;padding:8px 12px;text-align:left;font-weight:800}.jl button+button{padding:0;text-align:center;font-size:22px}
 .opa.gain{background:var(--goodbg)}.opa button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--card);margin-top:8px;padding:8px 12px;text-align:left;font-weight:800}
 .nav .al::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#e2432a;margin:4px 0 0 34px;border:2px solid var(--card)}
-.cx{background:var(--goodbg);border-radius:16px;padding:12px 14px;margin-top:12px}.cx h3{margin:0 0 6px}.cx dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.cx dt,.cx dd{margin:0;border:0;padding:0;text-align:left}.cx dd{text-align:right;white-space:nowrap}.cx .gg{font-weight:800}.cx p{margin:8px 0 0;font-weight:800}
+.cx{background:var(--goodbg);border-radius:16px;padding:12px 14px;margin-top:12px}.cx h3{margin:0 0 6px}.cx dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.cx dt,.cx dd{margin:0;border:0;padding:0;text-align:left}.cx dd{text-align:right;white-space:nowrap}.cx .gg{font-weight:800}.cx p{margin:8px 0 0;font-weight:800}.cx p.n{font-weight:400}
 .av{background:var(--btn)}.av.oui{background:var(--goodbg)}.av.non{background:var(--badbg)}.av.att,.tag.att{background:light-dark(#ffe0b0,#5a3d12)}.av ul{margin:0 0 8px;padding-left:18px}.av li{margin:2px 0;padding:0;border:0;list-style:disc;background:none}
 .mq{font-weight:800;margin:0 0 2px;font-size:14px}
 .mp{grid-column:1/-1;flex-basis:100%;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;margin-top:6px}.mp button{flex:none;border:0;border-radius:12px;background:var(--btn);min-height:44px;padding:0 12px;font-weight:800}
@@ -93,7 +93,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <div id="avis"></div><div id="choix"></div><p class="n" id="cmot"></p><div class="bar" id="cbar" style="height:20px;border-radius:10px;margin-top:12px"></div><p class="n" id="cbl"></p><p id="cma" style="margin-top:8px"></p></div>
 <div class="card" id="lis"><h3>Ma liste</h3><p class="n">Tape combien tu veux en faire, ou ce que tu as déjà. Pour ce que tu as, tu peux dire combien tu l’as payé.</p>
 <div class="f" style="margin-top:12px"><label for="ln">J’en fabrique<small id="lnh"></small></label><div class="s"><button type="button" data-ln="-1" aria-label="En faire moins">−</button><input id="ln" inputmode="numeric" autocomplete="off"><button type="button" data-ln="1" aria-label="En faire plus">+</button></div></div>
-<p id="lmo" class="n" aria-live="polite"></p><ul id="lco"></ul><div class="cx" id="lac" aria-live="polite"></div><div id="prix" style="margin-top:12px"></div><div class="cx" id="lre" aria-live="polite"></div><p class="n" id="mini" style="margin-top:10px"></p>
+<p id="lmo" class="n" aria-live="polite"></p><ul id="lco"></ul><div class="cx" id="lac" aria-live="polite"></div><div class="cx" id="ltp" aria-live="polite"></div><div id="tps"></div><div id="prix" style="margin-top:12px"></div><div class="cx" id="lre" aria-live="polite"></div><p class="n" id="mini" style="margin-top:10px"></p>
 <button class="go" id="lfa" type="button">C’est fabriqué, vider mon sac</button><button class="go sec" id="vdu" type="button">J’en ai vendu</button></div>
 <div class="card"><h3>Le bénéfice jour après jour</h3><p id="bq" style="font-weight:700;margin-top:4px"></p><svg class="g" id="bg" height="170" role="img"></svg><p class="n" id="bl"></p><div id="seuil"></div><p class="n" id="bs"></p></div>
 <div class="card" id="rech" hidden><h3>Recharge</h3><p id="rct" style="font-weight:700;margin-top:4px"></p><button class="go" id="rcb" type="button">Je viens de la faire</button></div>
@@ -136,7 +136,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <h2>Réglages</h2><div class="card" id="reg"></div>
 
 <button class="go sec" id="raz" type="button">Effacer mes réglages</button>
-<details><summary>Version 43 du 27/12/2026</summary>
+<details><summary>Version 44 du 27/12/2026</summary>
+<p class="n"><b>Version 44.</b> Temps de fabrication dans Ma liste, huile et potions comprises, selon la quantité.</p>
 <p class="n"><b>Version 43.</b> Gain possible par jour, affiché dans Calcul et disponible comme classement.</p>
 <p class="n"><b>Version 42.</b> Mon budget : tape tes PO, l’encadré vert dit quoi fabriquer avec et combien.</p>
 <p class="n"><b>Version 41.</b> Vrai coût des lots : le prix monte quand on achète beaucoup, l’appli le compte. Une annonce bradée ne fausse plus le prix de vente.</p>
@@ -256,7 +257,7 @@ const M=[
 ].map(([id,n,c,d,r,v])=>({id,n,c,d,v,r:(r||[]).map(([i,niv,y,c,j,src])=>({i:String(i),niv,y,c,j,src,m:id}))}));
 const R=M.flatMap(m=>m.r),key=q=>q.m+':'+q.i;
 const $=i=>document.getElementById(i),ok=v=>typeof v==='number'&&isFinite(v)&&v>=0;
-const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bu:0,opa:'m',fait:0,r29:1,pe:[],jo:[],tr:{},an:{},ck:{},lc:{}});
+const K='metiers-v1',vide=()=>({nom:'',met:{},m:'alch',r:'alch:5634',v:{},a:{},s:{},q:{},al:{},d:{},g:{tx:5,mi:1},tri:'n',bu:0,opa:'m',fait:0,r29:1,pe:[],jo:[],tr:{},an:{},ck:{},lc:{},tf:{}});
 let S=vide(),vue='top';
 const L={};for(const [i,[n,p,v,md,f]] of Object.entries(O))L[i]={n,p,v:v||0,md:md||0,f,t:f==='o'?T0:f==='n'?T2:T1};
 // Ce qu'un marchand paie pour l'objet (prix fixe). Les autres arrivent avec les scans.
@@ -268,6 +269,9 @@ L[6370].t=Date.parse('2026-12-24T18:14:00Z');
 // Vendu aussi par des marchands : on ne compte jamais plus que leur prix
 const PNJ={8925:5},plaf=(i,p)=>Math.min(p,PNJ[i]??1/0);
 // Composant intermédiaire qu'on peut acheter tout fait : [objet, nombre, de quoi le fabriquer]
+// Temps d'une fabrication dans Forever, en secondes (fiches de sorts vérifiées). Les autres se saisissent dans Calcul (S.tf)
+const TF={5634:3,6370:5,13423:3,13445:3,6662:3,13457:3,12360:25};
+const duF=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h?h+' h':'',m?m+' min':'',x&&!h||!s?x+' s':''].filter(Boolean).join(' ')};
 const ALT={'alch:5634':[6370,2,{6358:2,3371:1}]};
 // composants réellement comptés : l'huile toute faite remplace le poisson quand elle est moins chère (d = jour, sinon maintenant)
 // Échelle des annonces (offres.json) : acheter n objets fait monter le prix. e = paliers [prix, quantité], pv = prix de vente hors annonces bradées
@@ -285,7 +289,7 @@ const NW={cl:250332,fo:250349,es:250347,ex:250935,fr:250941,fd:250953,ef:246948,
 const nums=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,x])=>ok(x)));
 const propre=o=>{const b=vide();if(!o||typeof o!=='object')return b;for(const k of ['v','a','s','q','al','d'])b[k]=Object.fromEntries(Object.entries(nums(o[k])).map(([i,x])=>[neuf(i),x]));b.g={...b.g,...nums(o.g)};
  b.met=Object.fromEntries(Object.entries(nums(o.met)).filter(([k])=>M.some(m=>m.id===k)));b.nom=typeof o.nom==='string'?o.nom.slice(0,24):'';
- if(M.some(m=>m.id===o.m))b.m=o.m;if(R.some(q=>key(q)===neuf(o.r)))b.r=neuf(o.r);if('nbmvj'.includes(o.tri)&&o.tri&&(o.r29||o.tri!=='b'))b.tri=o.tri;if(ok(o.bu)&&o.bu>0)b.bu=o.bu;b.fait=o.fait?1:0;if(['m','s','0'].includes(o.opa))b.opa=o.opa;if(Array.isArray(o.jo))b.jo=o.jo.filter(x=>x&&ok(x.t)&&(x.k==='v'?typeof x.r==='string'&&ok(x.n)&&ok(x.p)&&ok(x.c):x.k==='f'&&typeof x.l==='string'&&ok(x.x))).slice(-1000);b.tr=nums(o.tr);b.ck=nums(o.ck);b.lc=nums(o.lc);for(const k of Object.keys(b.a))if(!(b.s[k]>0)&&!Object.keys(b.ck).some(c=>c.endsWith(':'+k)))delete b.a[k];b.an=Object.fromEntries(Object.entries(o.an&&typeof o.an==='object'?o.an:{}).filter(([,x])=>typeof x==='string'));if(Array.isArray(o.pe))b.pe=o.pe.filter(x=>typeof x==='string').slice(0,20);return b};
+ if(M.some(m=>m.id===o.m))b.m=o.m;if(R.some(q=>key(q)===neuf(o.r)))b.r=neuf(o.r);if('nbmvj'.includes(o.tri)&&o.tri&&(o.r29||o.tri!=='b'))b.tri=o.tri;if(ok(o.bu)&&o.bu>0)b.bu=o.bu;b.fait=o.fait?1:0;if(['m','s','0'].includes(o.opa))b.opa=o.opa;if(Array.isArray(o.jo))b.jo=o.jo.filter(x=>x&&ok(x.t)&&(x.k==='v'?typeof x.r==='string'&&ok(x.n)&&ok(x.p)&&ok(x.c):x.k==='f'&&typeof x.l==='string'&&ok(x.x))).slice(-1000);b.tr=nums(o.tr);b.tf=nums(o.tf);b.ck=nums(o.ck);b.lc=nums(o.lc);for(const k of Object.keys(b.a))if(!(b.s[k]>0)&&!Object.keys(b.ck).some(c=>c.endsWith(':'+k)))delete b.a[k];b.an=Object.fromEntries(Object.entries(o.an&&typeof o.an==='object'?o.an:{}).filter(([,x])=>typeof x==='string'));if(Array.isArray(o.pe))b.pe=o.pe.filter(x=>typeof x==='string').slice(0,20);return b};
 try{const n=JSON.parse(localStorage.getItem(K)),o=JSON.parse(localStorage.getItem('alchimie-v3'));
  if(n)S=propre(n);else if(o){const a=o.a?o.a:Object.fromEntries(Object.entries(o.p||{}).filter(([k])=>k!=='pl'&&k!=='vi'));
   for(const [k,x] of Object.entries(nums(a)))if(AN[k])S.a[AN[k]]=x;for(const [k,x] of Object.entries(nums(o.s)))if(AN[k])S.s[AN[k]]=x;
@@ -431,8 +435,13 @@ const liste=()=>{const q=cur(),K1=key(q),N=combien(q),A=plan(q,N),an=S.an[K1],fo
   const e=li.querySelector('.ac');e.className='ac'+(a.m?'':' rien');e.innerHTML=(a.m?`À acheter : ${ent(a.m)}, environ ${money(a.c)}${hausse(a.k,a.m)}`:a.fait?'Rien à acheter, tu les fabriques':'Rien à acheter')+(sac(a.k)>0&&max>0&&max!==N&&!coche(q,a.k)?`<br><button type="button" class="cal" data-an="${a.k}">En faire ${ent(max)} avec mes ${ent(sac(a.k))}</button>`:'')}
  const T=A.filter(a=>a.m),V=revient(q,N,A),y=q.y,vente=S.v[q.i]??pv(q.i),net=Math.max(vente*(1-S.g.tx/100),L[q.i].m||0),b=net-V.u,tot=b*N*y;
  $('lac').className='cx'+(T.length?' att av':'');$('lac').innerHTML=`<h3>${T.length?'À acheter pour '+ent(N):'Tu as tout pour '+ent(N)}</h3>`+(T.length?`<dl>${T.map(a=>`<dt>${ent(a.m)} × ${L[a.k].n}</dt><dd>${money(a.c)}</dd>`).join('')}<dt><strong>Total</strong></dt><dd>${money(V.ach)}</dd></dl>`:'');
+ temps(q,N,A);
  $('lre').className='cx'+(tot<0?' av non':'');$('lre').innerHTML=`<h3>Ce que ça te rapporte</h3><dl>${V.st>0?`<dt>Mon stock utilisé${V.sans?', en partie au prix du marché':''}</dt><dd>${money(V.st)}</dd>`:''}<dt>Prix de revient, la pièce</dt><dd>${money(V.u)}</dd><dt>${b<0?'Perte':'Bénéfice'}, la pièce</dt><dd>${money(Math.abs(b))}</dd><dt><strong>${b<0?'Perte':'Bénéfice'} si tout se vend</strong></dt><dd>${money(Math.abs(tot))}</dd></dl>`;
  $('mini').textContent='Pour ne pas perdre d’argent, ne vends pas sous '+money(Math.ceil(V.u/(1-S.g.tx/100)*100-1e-6)/100)+' la pièce.'};
+// Temps passé à fabriquer : les intermédiaires à faire soi-même, puis l'objet
+const temps=(q,N,A)=>{const u=S.tf[q.i]>0?S.tf[q.i]:TF[q.i],F=A.filter(a=>a.fait!==undefined),I=F.filter(a=>a.fait&&TF[a.k]).map(a=>[a.fait,a.k,TF[a.k]]);
+ $('ltp').hidden=!u;if(u){const T=[...I,[N,q.i,u]],b=F.find(a=>a.m&&TF[a.k]);$('ltp').innerHTML=`<h3>Temps de fabrication</h3><dl>${T.map(([n,k,x])=>`<dt>${ent(n)} × ${L[k].n}<br><span class="n">${nb(x)} s chacune</span></dt><dd>${duF(n*x)}</dd>`).join('')}${T.length>1?`<dt><strong>Total</strong></dt><dd>${duF(T.reduce((t,[n,,x])=>t+n*x,0))}</dd>`:''}</dl>${b?`<p class="n">${ent(b.m)} × ${L[b.k].n} à acheter. Les fabriquer toi-même prendrait ${duF(b.m*TF[b.k])} de plus.</p>`:''}`}
+ if(TF[q.i])$('tps').innerHTML='';else pose('tps',champ('tf',q.i,'Temps d’une fabrication','secondes, lues dans la fenêtre du métier','?'))};
 const res=()=>{const q=cur(),nl=combien(q),e=eco(q,1,nl),y=q.y;for(const [i,d,x] of [['jour','d2',e.b]]){$(i).textContent=money(x/(y>=100?1:y));$(i).className='big'+(x<0?' moins':'');$(d).className=x<0?'neg':''}
  $('cmot').textContent=(y>=100?`Bénéfice pour ${y} objets`:'Bénéfice par objet')+(nl>1?', pour un lot de '+ent(nl):'')+', vente à '+money(e.vente)+'.';
  $('cbar').innerHTML=barre(e);$('cbl').textContent=`Ingrédients ${money(e.c)}, ${e.b<0?'perte':'bénéfice'} ${money(Math.abs(e.b))}, taxe ${money(e.mar?0:e.vente*y-e.net)}`+(y>1?' par fabrication.':'.');
